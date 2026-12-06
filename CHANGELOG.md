@@ -1,3 +1,9 @@
+## [1.64.0] - 2026-12-06
+
+### Features
+
+- feat: replace direct Gemini chat client with internal LiteLLM API proxy
+
 ## [1.63.0] - 2026-11-15
 
 ### Features

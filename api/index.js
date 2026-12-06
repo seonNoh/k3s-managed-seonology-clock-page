@@ -5,7 +5,7 @@ const fs = require('fs');
 const { loadConfig } = require('./config');
 const { createAgentPlatformClient } = require('./chat/agent-platform-client');
 const { setupChatRoutes } = require('./chat/chat-routes');
-const { createGeminiClient } = require('./chat/gemini-client');
+const { createLiteLLMClient } = require('./chat/litellm-client');
 const { createNasPathPolicy } = require('./domains/nas/path-policy');
 const { createUploadBoundary, writeWithBackpressure } = require('./domains/nas/nas-uploader');
 const { createAtomicJsonStore } = require('./infrastructure/storage/atomic-json-store');
@@ -47,15 +47,15 @@ app.use(cors({
 }));
 app.use(express.json());
 
-const geminiClient = dependencies.geminiClient || createGeminiClient({
-  apiKey: runtimeConfig.api.geminiApiKey,
+const litellmClient = dependencies.litellmClient || createLiteLLMClient({
+  ...runtimeConfig.litellm,
   fetchImpl: dependencies.fetchImpl || global.fetch,
 });
 const agentPlatformClient = dependencies.agentPlatformClient || createAgentPlatformClient({
   ...runtimeConfig.agentPlatform,
   fetchImpl: dependencies.fetchImpl || global.fetch,
 });
-setupChatRoutes(app, { geminiClient, agentPlatformClient });
+setupChatRoutes(app, { litellmClient, agentPlatformClient });
 
 // Clipboard image transfer keeps its own /data store and raw image body parser.
 const { createClipboardImageStore } = require('./domains/clipboard/image-store');

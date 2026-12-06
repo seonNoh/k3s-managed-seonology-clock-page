@@ -48,7 +48,7 @@ Bookmark Syncは`chrome-extension/`からパッケージ化されていない拡
 | `GET /health`, `GET /api/services` | 状態応答とKubernetesサービスの検索 |
 | `GET/PUT /api/bookmarks` | ブックマーク全体です。分類・項目別のルートで追加・編集・削除を行います。 |
 | `/api/todos`, `/api/notes`, `/api/chat/history` | タスク、メモ、会話履歴の永続化 |
-| `GET /api/chat/models`, `POST /api/chat/gemini` | モデル一覧とGeminiチャット |
+| `GET /api/chat/models`, `POST /api/chat/litellm` | モデル一覧とLiteLLM API直接チャット |
 | `POST /api/chat/{provider}` | 対応ハーネスのAgent Platformチャット |
 | `GET /api/infra/{cluster,tailscale,nas}` | インフラの状態 |
 | `/api/nas/*`, `/api/gdrive/*`, `/api/onedrive/*` | ファイル一覧、フォルダー操作、アップロード、ダウンロード |
@@ -118,7 +118,7 @@ npm run smoke:container
 | `CORS_ALLOWED_ORIGINS` | カンマ区切りのオリジンです。既定値は`https://clock.seonology.com`、`http://localhost:5173`、`http://127.0.0.1:5173`です。 |
 | `CLOUD_TOKEN_ENCRYPTION_KEY` | クラウドトークンの暗号化キー |
 | `CLIPBOARD_DIR`, `CLIPBOARD_MAX_IMAGE_BYTES`, `CLIPBOARD_MAX_TOTAL_BYTES`, `CLIPBOARD_MAX_ITEMS` | `/data/clipboard`、25 MiB、256 MiB、100です。ディレクトリは`BOOKMARKS_DIR`に従います。 |
-| `GEMINI_API_KEY`, `AGENT_PLATFORM_URL`, `AGENT_TOKEN_URL`, `AGENT_CLIENT_ID`, `AGENT_CLIENT_SECRET` | Gemini・Agent Platformの認証情報と接続先です。Agent APIの既定値は`http://agent-api.agent-platform.svc.cluster.local:8080`です。 |
+| `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `AGENT_PLATFORM_URL`, `AGENT_TOKEN_URL`, `AGENT_CLIENT_ID`, `AGENT_CLIENT_SECRET` | LiteLLM・Agent Platformの認証情報と接続先です。LiteLLMの既定値は`http://litellm.agent-platform.svc.cluster.local:4000`、Agent APIの既定値は`http://agent-api.agent-platform.svc.cluster.local:8080`です。 |
 | `AGENT_TIMEOUT_MS`, `AGENT_POLL_INTERVAL_MS` | `180000`、`1000`です。トークン発行先の既定値は`https://auth.seonology.com/realms/master/protocol/openid-connect/token`です。 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google Drive OAuthです。コールバックの既定値は`https://clock.seonology.com/api/auth/google/callback`です。 |
 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_REDIRECT_URI` | OneDrive OAuthです。コールバックの既定値は`https://clock.seonology.com/api/auth/microsoft/callback`です。 |

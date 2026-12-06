@@ -11,26 +11,26 @@ function publicError(error) {
   };
 }
 
-function setupChatRoutes(app, { geminiClient, agentPlatformClient }) {
+function setupChatRoutes(app, { litellmClient, agentPlatformClient }) {
   app.get('/api/chat/models', async (_req, res) => {
-    const [geminiResult, agentsResult] = await Promise.allSettled([
-      geminiClient.listModels(),
+    const [litellmResult, agentsResult] = await Promise.allSettled([
+      litellmClient.listModels(),
       agentPlatformClient.listModels(),
     ]);
-    const geminiModels = geminiResult.status === 'fulfilled' ? geminiResult.value : [];
+    const litellmModels = litellmResult.status === 'fulfilled' ? litellmResult.value : [];
     const agentModels = agentsResult.status === 'fulfilled' ? agentsResult.value : [];
     res.json({
-      models: [...geminiModels, ...agentModels],
+      models: [...litellmModels, ...agentModels],
       providers: {
-        gemini: { status: geminiResult.status === 'fulfilled' ? 'ok' : 'unavailable' },
+        litellm: { status: litellmResult.status === 'fulfilled' ? 'ok' : 'unavailable' },
         agents: { status: agentsResult.status === 'fulfilled' ? 'ok' : 'unavailable' },
       },
     });
   });
 
-  app.post('/api/chat/gemini', async (req, res) => {
+  app.post('/api/chat/litellm', async (req, res) => {
     try {
-      const result = await geminiClient.generate(req.body || {});
+      const result = await litellmClient.generate(req.body || {});
       res.json(result);
     } catch (error) {
       const response = publicError(error);

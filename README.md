@@ -48,7 +48,7 @@ These tools use the following surfaces.
 | `GET /health`, `GET /api/services` | Health response and Kubernetes service discovery |
 | `GET/PUT /api/bookmarks` | Bookmark collection; category/item routes support add, edit and delete |
 | `/api/todos`, `/api/notes`, `/api/chat/history` | Persistent tasks, notes and conversation history |
-| `GET /api/chat/models`, `POST /api/chat/gemini` | Model list and Gemini chat |
+| `GET /api/chat/models`, `POST /api/chat/litellm` | Model list and direct LiteLLM API chat |
 | `POST /api/chat/{provider}` | Agent Platform chat for supported harness providers |
 | `GET /api/infra/{cluster,tailscale,nas}` | Infrastructure status |
 | `/api/nas/*`, `/api/gdrive/*`, `/api/onedrive/*` | File listing, folder operations, uploads and downloads |
@@ -118,7 +118,7 @@ Keep credentials out of logs, fixtures, issues and CI/workflow output.
 | `CORS_ALLOWED_ORIGINS` | Comma-separated origins; default: `https://clock.seonology.com`, `http://localhost:5173`, `http://127.0.0.1:5173` |
 | `CLOUD_TOKEN_ENCRYPTION_KEY` | Cloud token encryption key |
 | `CLIPBOARD_DIR`, `CLIPBOARD_MAX_IMAGE_BYTES`, `CLIPBOARD_MAX_TOTAL_BYTES`, `CLIPBOARD_MAX_ITEMS` | `/data/clipboard`, 25 MiB, 256 MiB, 100; directory follows `BOOKMARKS_DIR` |
-| `GEMINI_API_KEY`, `AGENT_PLATFORM_URL`, `AGENT_TOKEN_URL`, `AGENT_CLIENT_ID`, `AGENT_CLIENT_SECRET` | Gemini and Agent Platform credentials/endpoints; Agent API defaults to `http://agent-api.agent-platform.svc.cluster.local:8080` |
+| `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `AGENT_PLATFORM_URL`, `AGENT_TOKEN_URL`, `AGENT_CLIENT_ID`, `AGENT_CLIENT_SECRET` | LiteLLM and Agent Platform credentials/endpoints; LiteLLM defaults to `http://litellm.agent-platform.svc.cluster.local:4000`, Agent API defaults to `http://agent-api.agent-platform.svc.cluster.local:8080` |
 | `AGENT_TIMEOUT_MS`, `AGENT_POLL_INTERVAL_MS` | `180000`, `1000`; token endpoint defaults to `https://auth.seonology.com/realms/master/protocol/openid-connect/token` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google Drive OAuth; callback defaults to `https://clock.seonology.com/api/auth/google/callback` |
 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_REDIRECT_URI` | OneDrive OAuth; callback defaults to `https://clock.seonology.com/api/auth/microsoft/callback` |

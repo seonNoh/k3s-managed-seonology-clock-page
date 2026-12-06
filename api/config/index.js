@@ -15,9 +15,14 @@ function loadConfig(env = process.env) {
     port: positiveInteger(env.PORT, 3001),
     dataDirectory,
     api: {
-      geminiApiKey: env.GEMINI_API_KEY || '',
       doorkeeperToken: env.DOORKEEPER_TOKEN || '',
       connpassApiKey: env.CONNPASS_API_KEY || '',
+    },
+    litellm: {
+      baseUrl: env.LITELLM_BASE_URL || 'http://litellm.agent-platform.svc.cluster.local:4000',
+      apiKey: env.LITELLM_API_KEY || '',
+      timeoutMs: positiveInteger(env.LITELLM_TIMEOUT_MS, 60000),
+      allowedModels: splitList(env.LITELLM_ALLOWED_MODELS),
     },
     agentPlatform: {
       baseUrl: env.AGENT_PLATFORM_URL || 'http://agent-api.agent-platform.svc.cluster.local:8080',

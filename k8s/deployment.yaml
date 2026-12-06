@@ -55,11 +55,13 @@ spec:
               name: clock-page-secrets
               key: github-token
               optional: true
-        - name: GEMINI_API_KEY
+        - name: LITELLM_BASE_URL
+          value: "http://litellm.agent-platform.svc.cluster.local:4000"
+        - name: LITELLM_API_KEY
           valueFrom:
             secretKeyRef:
-              name: clock-page-secrets
-              key: gemini-api-key
+              name: clock-page-litellm
+              key: api-key
               optional: true
         - name: TAILSCALE_OAUTH_CLIENT_ID
           valueFrom:

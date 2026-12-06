@@ -1,5 +1,5 @@
 const PROVIDERS = Object.freeze([
-  Object.freeze({ id: 'gemini', label: 'Google Gemini', description: 'Gemini API' }),
+  Object.freeze({ id: 'litellm', label: 'LiteLLM (API)', description: '선불 크레딧' }),
   Object.freeze({ id: 'claude', label: 'Claude Code', description: 'Claude 정액제' }),
   Object.freeze({ id: 'codex', label: 'Codex CLI', description: 'ChatGPT 정액제' }),
   Object.freeze({ id: 'agy', label: 'Antigravity', description: 'Google AI Pro' }),

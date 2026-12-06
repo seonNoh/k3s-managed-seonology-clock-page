@@ -13,9 +13,9 @@ test('the application mounts the new chat providers and no GitHub chat route', a
   const config = loadConfig({ BOOKMARKS_DIR: dataDirectory });
   const app = createApp({
     config,
-    geminiClient: {
-      listModels: async () => [{ id: 'gemini-test', name: 'Gemini Test', provider: 'gemini', desc: 'Google Gemini API' }],
-      generate: async () => ({ content: 'gemini', model: 'gemini-test', usage: null }),
+    litellmClient: {
+      listModels: async () => [{ id: 'claude-std', name: 'Claude Standard', provider: 'litellm', desc: 'LiteLLM · Claude 선불 크레딧' }],
+      generate: async () => ({ content: 'litellm', model: 'claude-std', usage: null }),
     },
     agentPlatformClient: {
       listModels: async () => [{ id: 'claude-test', name: 'Claude Test', provider: 'claude', desc: 'Claude Code · Max' }],
@@ -32,7 +32,14 @@ test('the application mounts the new chat providers and no GitHub chat route', a
 
   const modelsResponse = await fetch(`${origin}/api/chat/models`);
   assert.equal(modelsResponse.status, 200);
-  assert.deepEqual((await modelsResponse.json()).models.map(model => model.provider), ['gemini', 'claude']);
+  assert.deepEqual((await modelsResponse.json()).models.map(model => model.provider), ['litellm', 'claude']);
+
+  const geminiResponse = await fetch(`${origin}/api/chat/gemini`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: '질문' }] }),
+  });
+  assert.equal(geminiResponse.status, 404);
 
   const githubResponse = await fetch(`${origin}/api/chat/github`, {
     method: 'POST',

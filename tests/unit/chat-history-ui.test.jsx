@@ -27,10 +27,10 @@ describe('ChatPanel history restoration', () => {
       if (pathname === '/api/chat/models') {
         return new Response(JSON.stringify({
           models: [
-            { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', provider: 'gemini' },
+            { id: 'claude-std', name: 'Claude Standard', provider: 'litellm' },
             { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', provider: 'claude' },
           ],
-          providers: { gemini: { status: 'ok' }, agents: { status: 'ok' } },
+          providers: { litellm: { status: 'ok' }, agents: { status: 'ok' } },
         }), { status: 200, headers: { 'content-type': 'application/json' } });
       }
       if (pathname === '/api/chat/history') {

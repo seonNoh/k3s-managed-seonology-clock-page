@@ -48,7 +48,7 @@ Bookmark Sync는 `chrome-extension/`을 압축 해제된 확장으로 불러옵�
 | `GET /health`, `GET /api/services` | 상태 응답과 Kubernetes 서비스 검색 |
 | `GET/PUT /api/bookmarks` | 북마크 전체 모음이며 분류·항목별 경로에서 추가·수정·삭제를 지원합니다. |
 | `/api/todos`, `/api/notes`, `/api/chat/history` | 할 일, 메모와 대화 이력 영구 저장 |
-| `GET /api/chat/models`, `POST /api/chat/gemini` | 모델 목록과 Gemini 채팅 |
+| `GET /api/chat/models`, `POST /api/chat/litellm` | 모델 목록과 LiteLLM API 직접 채팅 |
 | `POST /api/chat/{provider}` | 지원하는 하네스 제공자의 Agent Platform 채팅 |
 | `GET /api/infra/{cluster,tailscale,nas}` | 인프라 상태 |
 | `/api/nas/*`, `/api/gdrive/*`, `/api/onedrive/*` | 파일 목록, 폴더 작업, 업로드와 다운로드 |
@@ -118,7 +118,7 @@ npm run smoke:container
 | `CORS_ALLOWED_ORIGINS` | 쉼표로 구분한 출처이며 기본값은 `https://clock.seonology.com`, `http://localhost:5173`, `http://127.0.0.1:5173`입니다. |
 | `CLOUD_TOKEN_ENCRYPTION_KEY` | 클라우드 토큰 암호화 키 |
 | `CLIPBOARD_DIR`, `CLIPBOARD_MAX_IMAGE_BYTES`, `CLIPBOARD_MAX_TOTAL_BYTES`, `CLIPBOARD_MAX_ITEMS` | `/data/clipboard`, 25 MiB, 256 MiB, 100이며 디렉터리는 `BOOKMARKS_DIR`을 따릅니다. |
-| `GEMINI_API_KEY`, `AGENT_PLATFORM_URL`, `AGENT_TOKEN_URL`, `AGENT_CLIENT_ID`, `AGENT_CLIENT_SECRET` | Gemini·Agent Platform 자격증명과 주소이며 Agent API 기본값은 `http://agent-api.agent-platform.svc.cluster.local:8080`입니다. |
+| `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `AGENT_PLATFORM_URL`, `AGENT_TOKEN_URL`, `AGENT_CLIENT_ID`, `AGENT_CLIENT_SECRET` | LiteLLM·Agent Platform 자격증명과 주소이며 LiteLLM 기본값은 `http://litellm.agent-platform.svc.cluster.local:4000`, Agent API 기본값은 `http://agent-api.agent-platform.svc.cluster.local:8080`입니다. |
 | `AGENT_TIMEOUT_MS`, `AGENT_POLL_INTERVAL_MS` | `180000`, `1000`이며 토큰 발급 주소 기본값은 `https://auth.seonology.com/realms/master/protocol/openid-connect/token`입니다. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google Drive OAuth이며 콜백 기본값은 `https://clock.seonology.com/api/auth/google/callback`입니다. |
 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_REDIRECT_URI` | OneDrive OAuth이며 콜백 기본값은 `https://clock.seonology.com/api/auth/microsoft/callback`입니다. |
