@@ -3,10 +3,9 @@ import { getSafeExternalUrl, openExternalUrl } from '../../api/client.js';
 import Clock from '../../components/Clock.jsx';
 import CursorCanvas from '../../components/CursorCanvas.jsx';
 import { SpeedTestMini } from '../../components/SpeedTestMini.jsx';
-import { CLOCK_TEMPLATES } from '../../features/clock/clockCatalog.js';
 import { DASHBOARD_LINK_GROUPS } from '../../features/dashboard/dashboardLinks.js';
 import CursorGlow from '../../features/effects/CursorGlow.jsx';
-import { SHELL_TEXT, CLOCK_LABELS, pick } from './i18n.js';
+import { SHELL_TEXT, pick } from './i18n.js';
 import { Icon, ICON_NAMES } from './icons.jsx';
 import { paletteStyle } from './palette.js';
 import SettingsPanel from './SettingsPanel.jsx';
@@ -167,21 +166,13 @@ function Choice({ active, children, ...props }) {
   return <button type="button" className={'s1-morph-btn' + (active ? ' active' : '')} aria-pressed={active} {...props}>{children}</button>;
 }
 
-function ClockStage({ prefs, setPref }) {
+// 시계 스타일은 설정 › 시간에서 고른다. 홈에는 시계만 둔다.
+function ClockStage({ prefs }) {
   return (
     <div className="s1-clock-stage">
       <div id="s1-live-clock">
         <Clock key={prefs.clockTheme}
           theme={prefs.clockTheme} timeZone={prefs.timeZone} showThemeControl={false} />
-      </div>
-      <div className="s1-clock-controls">
-        <MorphStrip id="s1-clock-strip" group="s1-clock-btns">
-          {CLOCK_TEMPLATES.map(({ id }) => (
-            <Choice key={id} data-select-clock={id} active={prefs.clockTheme === id} onClick={() => setPref('clockTheme', id)}>
-              {pick(CLOCK_LABELS[id], prefs.uiLanguage)}
-            </Choice>
-          ))}
-        </MorphStrip>
       </div>
     </div>
   );
@@ -880,7 +871,7 @@ export default function SonomaDashboard({ prefs, setPref }) {
         <MenuBar {...{ surface, navigate, lang, weather, data, inert }} />
         <div id="s1-body" className={'s1-body' + (open ? ' split-open' : '') + (full ? ' is-full' : '')}>
           <section className="s1-home-hero" aria-label={SHELL_TEXT[lang].home} inert={inert}>
-            <ClockStage prefs={prefs} setPref={setPref} />
+            <ClockStage prefs={prefs} />
             <Omnibox {...{ lang, navigate, surface }} links={data.quickLinks} />
             <Shortcuts links={data.quickLinks} />
             <Glances {...{ surface, navigate, lang, data }} />

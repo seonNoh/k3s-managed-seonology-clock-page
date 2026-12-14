@@ -1,3 +1,9 @@
+## [1.65.1] - 2026-12-15
+
+### Refactors
+
+- refactor(v2): remove the clock style strip from the home screen; clock style is chosen in Settings › Time
+
 ## [1.65.0] - 2026-12-15
 
 ### Features
