@@ -1,13 +1,14 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useLayoutEffect } from 'react';
 import LoadingProgress from './components/LoadingProgress.jsx';
 import SplitConsoleDashboard from './layouts/SplitConsoleDashboard.jsx';
-import { usePersistentPreference } from './hooks/usePersistentPreference.js';
+import { usePreferences } from './hooks/usePreferences.js';
 import { startUiTransition } from './ui/startUiTransition.js';
 import EmbeddedTool from './features/embed/EmbeddedTool.jsx';
 import { currentEmbedRequest } from './features/embed/embedRequest.js';
 import './app-shell.css';
 import './styles/modal-system.css';
 
+const SonomaDashboard = lazy(() => import('./layouts/v2/SonomaDashboard.jsx'));
 const ClassicDashboard = lazy(() => import('./layouts/ClassicDashboard.jsx'));
 
 // Read once at startup: embed mode renders a single tool without the dashboard shell,
@@ -20,17 +21,24 @@ function App() {
 }
 
 function DashboardApp() {
-  const [layout, setLayout] = usePersistentPreference('layout');
-  const [colorMode, setColorMode] = usePersistentPreference('colorMode');
-  const [clockTheme, setClockTheme] = usePersistentPreference('clockTheme');
-  const [snowEnabled, setSnowEnabled] = usePersistentPreference('snowEnabled');
+  const [prefs, setPref] = usePreferences();
+  const { designVersion, layout, colorMode, clockTheme, snowEnabled } = prefs;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    document.documentElement.dataset.design = designVersion;
     document.documentElement.dataset.colorMode = colorMode;
-  }, [colorMode]);
+  }, [designVersion, colorMode]);
 
-  const updateViewPreference = (update, value) => {
-    startUiTransition(() => update(value));
+  if (designVersion === 'v2') {
+    return (
+      <Suspense fallback={null}>
+        <SonomaDashboard prefs={prefs} setPref={setPref} />
+      </Suspense>
+    );
+  }
+
+  const updateViewPreference = (name, value) => {
+    startUiTransition(() => setPref(name, value));
   };
 
   return (
@@ -41,7 +49,7 @@ function DashboardApp() {
             type="button"
             aria-label="Split Console 레이아웃"
             aria-pressed={layout === 'split'}
-            onClick={() => updateViewPreference(setLayout, 'split')}
+            onClick={() => updateViewPreference('layout', 'split')}
           >
             Split
           </button>
@@ -49,7 +57,7 @@ function DashboardApp() {
             type="button"
             aria-label="Classic 레이아웃"
             aria-pressed={layout === 'classic'}
-            onClick={() => updateViewPreference(setLayout, 'classic')}
+            onClick={() => updateViewPreference('layout', 'classic')}
           >
             Classic
           </button>
@@ -59,7 +67,7 @@ function DashboardApp() {
             type="button"
             aria-label="Light mode"
             aria-pressed={colorMode === 'light'}
-            onClick={() => updateViewPreference(setColorMode, 'light')}
+            onClick={() => updateViewPreference('colorMode', 'light')}
           >
             Light
           </button>
@@ -67,11 +75,12 @@ function DashboardApp() {
             type="button"
             aria-label="Dark mode"
             aria-pressed={colorMode === 'dark'}
-            onClick={() => updateViewPreference(setColorMode, 'dark')}
+            onClick={() => updateViewPreference('colorMode', 'dark')}
           >
             Dark
           </button>
         </div>
+        <button type="button" onClick={() => updateViewPreference('designVersion', 'v2')}>v2</button>
       </nav>
 
       {layout === 'classic' ? (
@@ -82,9 +91,9 @@ function DashboardApp() {
         <SplitConsoleDashboard
           colorMode={colorMode}
           clockTheme={clockTheme}
-          onClockThemeChange={setClockTheme}
+          onClockThemeChange={value => setPref('clockTheme', value)}
           snowEnabled={snowEnabled}
-          onSnowEnabledChange={setSnowEnabled}
+          onSnowEnabledChange={value => setPref('snowEnabled', value)}
         />
       )}
     </div>

@@ -1,0 +1,60 @@
+.v2-root .v2-settings { font-family: var(--font-sans); }
+.v2-root .v2-settings :where(button, input) {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.v2-root .v2-settings,
+.v2-root .v2-settings > section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.v2-root .v2-settings .v2-choices,
+.v2-root .v2-settings .v2-accents,
+.v2-root .v2-settings .v2-studio-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-root .v2-settings .v2-accents,
+.v2-root .v2-settings .v2-studio-title { gap: 10px; }
+.v2-root .v2-settings .v2-studio-title { flex-wrap: nowrap; }
+.v2-root .v2-settings .v2-studio-title svg { flex: none; color: var(--accent); }
+.v2-root .v2-settings .v2-studio-title strong { font-size: 1.05em; }
+.v2-root .v2-settings .v2-studio-title span { margin-left: 10px; opacity: 0.75; font-size: max(14px, 0.9em); }
+.v2-root .v2-settings .v2-subtitle { font-size: max(14px, 0.88rem); opacity: 0.78; font-weight: 500; margin-top: 2px; }
+.v2-root .v2-settings .v2-accents input { width: 44px; height: 36px; border: 0; background: transparent; cursor: pointer; }
+.v2-root .v2-settings .s1-weather-hint { margin-top: 8px; color: var(--muted); }
+.v2-root .v2-settings .cw-fx-card .v2-choices { gap: 7px; }
+
+.v2-root .v2-settings .ct-subcard {
+  padding: 14px 16px;
+  border-radius: var(--cw-row-radius, 12px);
+  border: 1px solid var(--cw-border, rgba(127, 127, 127, 0.23));
+  background: var(--cw-row-bg, rgba(127, 127, 127, 0.075));
+  transition: transform 0.18s var(--ease-spring), border-color 0.18s ease;
+}
+
+.v2-root .v2-settings .ct-sec-label {
+  font-size: 15.5px;
+  font-weight: 700;
+  opacity: 0.84;
+  margin-bottom: 9px;
+}
+
+.v2-root .v2-settings .s1-pal-card > div:first-child {
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .v2-root .v2-settings .v2-studio-title span { display: block; margin-left: 0; }
+  .v2-root .v2-settings .s1-mpill { white-space: normal; }
+}

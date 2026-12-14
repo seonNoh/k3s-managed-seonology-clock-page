@@ -1,4 +1,12 @@
 export const PREFERENCE_KEYS = Object.freeze({
+  designVersion: 'clock-design-version',
+  uiLanguage: 'clock-ui-language',
+  timeZone: 'clock-time-zone',
+  palette: 'clock-palette',
+  accent: 'clock-accent',
+  uiZoom: 'clock-ui-zoom',
+  weatherEffect: 'clock-weather-effect',
+  panelMode: 'clock-panel-mode',
   layout: 'clock-dashboard-layout',
   colorMode: 'clock-color-mode',
   snowEnabled: 'clock-snow-enabled',
@@ -11,6 +19,14 @@ export const PREFERENCE_KEYS = Object.freeze({
 });
 
 export const DEFAULT_PREFERENCES = Object.freeze({
+  designVersion: 'v2',
+  uiLanguage: 'ko',
+  timeZone: 'local',
+  palette: 'sapphire',
+  accent: '#1ab3f2',
+  uiZoom: '1',
+  weatherEffect: 'auto',
+  panelMode: 'panel',
   layout: 'split',
   colorMode: 'light',
   snowEnabled: true,
@@ -23,6 +39,13 @@ export const DEFAULT_PREFERENCES = Object.freeze({
 });
 
 const ALLOWED_VALUES = Object.freeze({
+  designVersion: new Set(['v2', 'v1']),
+  uiLanguage: new Set(['ko', 'en', 'ja']),
+  timeZone: new Set(['local', 'Asia/Tokyo', 'Asia/Seoul', 'UTC']),
+  palette: new Set(['sapphire', 'aurora', 'amethyst', 'crimson', 'amber', 'emerald', 'graphite', 'custom']),
+  uiZoom: new Set(['1', '1.08', '1.16']),
+  weatherEffect: new Set(['auto', 'clear', 'cloudy', 'rain', 'snow', 'typhoon', 'off']),
+  panelMode: new Set(['panel', 'full']),
   layout: new Set(['split', 'classic']),
   colorMode: new Set(['light', 'dark']),
   clockTheme: new Set([
@@ -43,8 +66,14 @@ const ALLOWED_VALUES = Object.freeze({
 });
 
 export function normalizePreference(name, value) {
-  if (!(name in DEFAULT_PREFERENCES)) {
+  if (!Object.hasOwn(DEFAULT_PREFERENCES, name)) {
     throw new TypeError(`Unknown preference: ${name}`);
+  }
+
+  if (name === 'accent') {
+    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+      ? value.toLowerCase()
+      : DEFAULT_PREFERENCES.accent;
   }
 
   if (name === 'snowEnabled') {
@@ -65,12 +94,23 @@ export function readPreference(storage, name) {
   }
 }
 
-export function writePreference(storage, name, value) {
+// Legacy controls write inside React state updaters. Notify after the updater returns.
+const observers = new Set();
+
+export function observePreferenceWrites(observer) {
+  observers.add(observer);
+  return () => observers.delete(observer);
+}
+
+export function writePreference(storage, name, value, { notify = true } = {}) {
   const normalized = normalizePreference(name, value);
   try {
     storage?.setItem(PREFERENCE_KEYS[name], String(normalized));
   } catch {
     // Browsers can disable or exhaust localStorage. The in-memory UI state remains valid.
+  }
+  if (notify && observers.size) {
+    queueMicrotask(() => observers.forEach(observer => observer(storage, name, normalized)));
   }
   return normalized;
 }
