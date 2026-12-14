@@ -41,7 +41,7 @@ function useWeatherStatus() {
   return weather;
 }
 
-function useExchangeStatus() {
+export function useExchangeStatus() {
   const [rate, setRate] = useState(null);
 
   useEffect(() => {

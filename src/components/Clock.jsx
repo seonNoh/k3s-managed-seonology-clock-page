@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import FlipClock from './FlipClock';
 import MatrixRain from '../features/clock/MatrixRain.jsx';
@@ -42,8 +42,20 @@ const DIGIT_PATTERNS = {
   ':': [[0,0,0],[0,1,0],[0,0,0],[0,0,0],[0,0,0],[0,1,0],[0,0,0]],
 };
 
-function Clock({ theme: controlledTheme, onThemeChange, showThemeControl = true }) {
-  const [time, setTime] = useState(new Date());
+function Clock({ theme: controlledTheme, onThemeChange, showThemeControl = true, timeZone }) {
+  const [now, setTime] = useState(new Date());
+  const formatter = useMemo(() => {
+    if (!timeZone || timeZone === 'local') return null;
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', second: 'numeric',
+    });
+  }, [timeZone]);
+  const time = useMemo(() => {
+    if (!formatter) return now;
+    const parts = Object.fromEntries(formatter.formatToParts(now).map(({ type, value }) => [type, Number(value)]));
+    return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second, now.getMilliseconds());
+  }, [formatter, now]);
   const [storedTheme, setStoredTheme] = usePersistentPreference('clockTheme');
   const [showPicker, setShowPicker] = useState(false);
   const [wordLang, setWordLang] = usePersistentPreference('wordLanguage');
