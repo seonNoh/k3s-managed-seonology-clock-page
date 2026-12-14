@@ -1,0 +1,47 @@
+/* 날씨 연동 배경 효과. 시안 weather-fx.css 의 값을 그대로 옮기고 v2 범위로 한정했다. */
+:is(.v2-root, :root[data-design="v2"]) .v2-wfx-host {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+:is(.v2-root, :root[data-design="v2"]) .v2-wfx,
+:is(.v2-root, :root[data-design="v2"]) .v2-wfx-retiring {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+:is(.v2-root, :root[data-design="v2"]) .v2-wfx { transition: opacity .6s ease; }
+:is(.v2-root, :root[data-design="v2"]) .v2-wfx.is-paused { opacity: .65; }
+
+:is(.v2-root, :root[data-design="v2"]) .v2-wfx-preview-host {
+  display: block;
+  width: 100%;
+  height: clamp(100px, 16dvh, 160px);
+  margin-top: 10px;
+  border-radius: var(--cw-row-radius, 16px);
+  border: 1px solid var(--edge, rgba(138, 216, 252, 0.24));
+  background: linear-gradient(135deg, var(--bg-a, #051129), var(--bg-b, #0a2558));
+  overflow: hidden;
+  position: relative;
+  pointer-events: none;
+}
+
+:is(.v2-root, :root[data-design="v2"]) .v2-wfx-preview {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.v2-root, :root[data-design="v2"]) .v2-wfx { transition: none; }
+}
