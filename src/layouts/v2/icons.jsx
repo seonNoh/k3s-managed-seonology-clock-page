@@ -1,0 +1,3 @@
+// STUB (W1 replaces): Icon({ name, size }) renders the proposal icon set (CF.ICONS keys).
+export function Icon({ name }) { return <span data-icon={name} aria-hidden="true" />; }
+export const ICON_NAMES = Object.freeze(['JP','KR','US','activity','alert','bookmark','brief','calendar','chat','check','chevronDown','clipboard','clock','close','cloud','compass','copy','edit','exchange','folder','gdrive','gmail','grid','history','info','infra','intellij','layers','link','moon','notes','onedrive','palette','papago','plus','rain','refresh','repos','search','shield','sliders','snow','spark','star','sun','swap','tabs','trash','vscode','wind','youtube','zap']);
