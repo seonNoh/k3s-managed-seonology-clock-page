@@ -34,6 +34,7 @@ function loadConfig(env = process.env) {
     },
     security: {
       corsAllowedOrigins: splitList(env.CORS_ALLOWED_ORIGINS || [
+        'https://board.seonology.com',
         'https://clock.seonology.com',
         'http://localhost:5173',
         'http://127.0.0.1:5173',

@@ -4,9 +4,30 @@ metadata:
   name: seonology-clock-page-tls
   namespace: seonology-apps
 spec:
+  privateKey:
+    rotationPolicy: Never
+  revisionHistoryLimit: 1
   secretName: seonology-clock-page-tls
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer
   dnsNames:
     - clock.seonology.com
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: seonology-board-tls
+  namespace: seonology-apps
+  labels:
+    app.kubernetes.io/name: seonology-clock-page
+spec:
+  privateKey:
+    rotationPolicy: Never
+  revisionHistoryLimit: 1
+  secretName: seonology-board-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - board.seonology.com

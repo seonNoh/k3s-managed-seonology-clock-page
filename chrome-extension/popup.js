@@ -14,7 +14,7 @@ let currentConfig = null;
 async function init() {
   const result = await chrome.storage.local.get('config');
   currentConfig = {
-    apiUrl: 'https://clock.seonology.com',
+    apiUrl: 'https://board.seonology.com',
     enabled: false,
     syncFolders: [],
     categoryPrefix: 'chrome',

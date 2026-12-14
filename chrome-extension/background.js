@@ -2,7 +2,7 @@
 // Chrome 즐겨찾기 변경 감지 → Clock Page API 실시간 동기화
 
 const DEFAULT_CONFIG = {
-  apiUrl: 'https://clock.seonology.com',
+  apiUrl: 'https://board.seonology.com',
   enabled: false,
   syncFolders: [],          // Chrome folder IDs to sync
   categoryPrefix: 'chrome', // prefix for synced category names

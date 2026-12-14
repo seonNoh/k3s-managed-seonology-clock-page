@@ -7,18 +7,88 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`clock.seonology.com`)
+    # 비 UI 경로(API(클립보드 이미지 포함)·헬스체크)는 앱 헤더(sandbox CSP 등)를 그대로 두도록 console-embed 없이 먼저 받는다.
+    # 우선순위는 명시값으로 고정한다(비 UI 200 > UI 10). 근거: https://doc.traefik.io/traefik/reference/routing-configuration/http/routing/rules-and-priority/
+    - match: Host(`board.seonology.com`) && PathRegexp(`(?i)^/(api|healthz|health)(/|$)`)
       kind: Rule
+      priority: 200
       services:
         - name: seonology-clock-page
           port: 80
       middlewares:
-        - name: pass-tls-client-cert
+        - name: keycloak-auth
           namespace: kube-system
-        - name: cert-or-oidc-auth
+    - match: Host(`board.seonology.com`)
+      kind: Rule
+      priority: 10
+      services:
+        - name: seonology-clock-page
+          port: 80
+      middlewares:
+        - name: keycloak-auth
           namespace: kube-system
+        - name: seonology-clock-page-console-embed
+  tls:
+    secretName: seonology-board-tls
+    options:
+      name: seonology-tls-no-mtls
+      namespace: kube-system
+---
+# clock.seonology.com 은 board.seonology.com 으로 옮겼다. 모든 경로·쿼리를 그대로 영구 리다이렉트한다.
+# Google/Microsoft OAuth 콜백(redirectUri)이 외부 콘솔에 clock 주소로 등록돼 있어, /api/auth/*/callback 도
+# 이 리다이렉트로 board 에 도달한다. 그래서 인증 미들웨어 없이 리다이렉트만 한다.
+# 근거: https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/redirectregex/
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: seonology-clock-page-to-board
+  namespace: seonology-apps
+  labels:
+    app.kubernetes.io/name: seonology-clock-page
+spec:
+  redirectRegex:
+    regex: "^https://clock\\.seonology\\.com/(.*)"
+    replacement: "https://board.seonology.com/${1}"
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: seonology-clock-page-redirect
+  namespace: seonology-apps
+  labels:
+    app.kubernetes.io/name: seonology-clock-page
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`clock.seonology.com`)
+      kind: Rule
+      priority: 10
+      services:
+        - name: seonology-clock-page
+          port: 80
+      middlewares:
+        - name: seonology-clock-page-to-board
   tls:
     secretName: seonology-clock-page-tls
     options:
-      name: seonology-mtls
+      name: seonology-tls-no-mtls
       namespace: kube-system
+---
+# seonology Console(https://www.seonology.com) 이 이 화면을 iframe 으로 띄울 수 있게 한다.
+# customResponseHeaders 는 같은 이름의 응답 헤더를 덮어쓰므로, 앱이 보내는 CSP 전문을 그대로 옮기고
+# frame-ancestors 만 콘솔 출처를 더했다. 앱의 CSP 가 바뀌면 이 값도 함께 맞춰야 한다.
+# X-Frame-Options 는 빈 값으로 지운다(빈 값=삭제).
+# 근거: https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/headers/
+# 대상 선정표: docs/console-embed-headers.md
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: seonology-clock-page-console-embed
+  namespace: seonology-apps
+spec:
+  headers:
+    customResponseHeaders:
+      X-Frame-Options: ""
+      Content-Security-Policy: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://www.seonology.com"
