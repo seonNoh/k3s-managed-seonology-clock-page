@@ -1,0 +1,1020 @@
+/*
+ * v2 tool host: production tools and widgets drawn inline in the v2 panel (SurfaceView).
+ * Tool components render as `<overlay><modal>...</modal></overlay>`; the rules below turn that pair
+ * into an in-flow surface that fills the panel, in panel and full-screen mode alike
+ * (approach of src/features/embed/embed-tool.css, scoped to .v2-tool-host instead of :root[data-embed]).
+ * Colors come from the proposal tokens defined on .v2-root (proposal styles.css); production variable
+ * names are mapped onto them so production CSS follows the active palette and theme.
+ */
+.v2-root .v2-tool-host {
+  --bg-primary: var(--cw-input-bg);
+  --bg-card: var(--cw-row-bg);
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+  --accent-primary: var(--accent);
+  --accent-secondary: var(--accent-2);
+  --border-color: var(--edge);
+  --tool-bg: var(--cw-input-bg);
+  --tool-surface: var(--cw-row-bg);
+  --tool-inner: var(--chip);
+  --tool-text: var(--ink);
+  --tool-muted: var(--muted);
+  --tool-line: var(--edge);
+  --tool-line-strong: var(--edge);
+  --tool-accent: var(--accent);
+  --split-bg: transparent;
+  --split-surface: var(--cw-row-bg);
+  --split-raised: var(--chip);
+  --split-panel: var(--cw-row-bg);
+  --split-text: var(--ink);
+  --split-muted: var(--muted);
+  --split-line: var(--edge);
+  --split-line-strong: var(--edge);
+  --split-accent: var(--accent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  color: var(--ink);
+  font-family: "Pretendard JP Variable", sans-serif;
+}
+
+.v2-root .v2-tool-host--tool {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.v2-root .v2-tool-host--widget { gap: 14px; }
+
+/* A tool needs a definite height so its own scroll areas work: the panel takes its proposal
+   max-height (styles.css .s1-slideover) while a tool is open; full screen and the sheet already do. */
+@media (min-width: 1261px) {
+  .v2-root .s1-body:not(.is-full) .s1-slideover:has(.v2-tool-host--tool) { height: calc(100dvh - 168px); }
+}
+
+.v2-root .s1-stage-body:has(.v2-tool-host--tool),
+.v2-root .s1-stage-body:has(.v2-tool-host--tool) :has(> .v2-tool-host--tool) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.v2-root .v2-tool-loading {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 0;
+}
+
+/* Overlay: no backdrop, no fixed positioning, no viewport padding. */
+:root body .v2-root .v2-tool-host--tool > [class$="-overlay"] {
+  position: relative !important;
+  inset: auto !important;
+  z-index: auto !important;
+  display: flex !important;
+  flex: 1 1 auto;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+}
+
+/* Modal: fill the panel and blend into its glass. Scrolling stays inside the tool. */
+:root body .v2-root .v2-tool-host--tool > [class$="-overlay"] > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) {
+  --bg-primary: var(--cw-input-bg);
+  --bg-card: var(--cw-row-bg);
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+  --accent-primary: var(--accent);
+  --accent-secondary: var(--accent-2);
+  --border-color: var(--edge);
+  flex: 1 1 auto;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 !important;
+  overflow: auto;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink);
+  color-scheme: inherit;
+  font-family: "Pretendard JP Variable", sans-serif !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+:root body .v2-root .v2-tool-host--tool > [class$="-overlay"] > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) > :is([class$="-header"]:first-child) {
+  border-bottom-color: var(--edge) !important;
+  background: transparent !important;
+}
+
+:root body .v2-root .v2-tool-host :is(button, input, select, textarea) {
+  font-family: inherit !important;
+}
+
+:root body .v2-root .v2-tool-host :is(button, input, select, textarea):focus-visible {
+  outline-color: var(--accent) !important;
+}
+
+/* The panel's back control closes the tool (onClose = onNavigate('back')), so the tools' own
+   close buttons are hidden instead of sitting next to it. Same list as embed-tool.css. */
+:root body .v2-root .v2-tool-host--tool :is(
+  .archi-close,
+  .b64-close-btn,
+  .cicd-close,
+  .clip-close-btn,
+  .cpick-close-btn,
+  .cron-close-btn,
+  .dns-close-btn,
+  .e2m-close,
+  .ep-close-btn,
+  .gl2gh-close,
+  .infra-close-btn,
+  .ip-close-btn,
+  .jf-close-btn,
+  .md-close-btn,
+  .mm-close-btn,
+  .nb-close-btn,
+  .pwgen-close-btn,
+  .rbac-close,
+  .repocat-btn[title="Close"],
+  .rx-close-btn,
+  .slo-close-btn,
+  .speed-close-btn,
+  .subnet-close-btn,
+  .tc-close-btn,
+  .tfp-close,
+  .uc-close-btn
+) {
+  display: none !important;
+}
+
+/* Widget pages drawn by v2 wrappers (surfaces/*.jsx) reuse the proposal card set
+   (shared/clock-widgets.css: .cw-brief-panel, .ct-subcard, .ct-sec-label, .ct-table, .ct-trow, .ct-dot). */
+.v2-root .v2-tool-host .cw-brief-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v2-root .v2-tool-host .ct-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v2-root .v2-tool-host .ct-subcard {
+  padding: 14px 16px;
+  border-radius: var(--cw-row-radius, 12px);
+  border: 1px solid var(--cw-border, rgba(127, 127, 127, 0.23));
+  background: var(--cw-row-bg, rgba(127, 127, 127, 0.075));
+  transition: transform 0.18s var(--ease-spring), border-color 0.18s ease;
+}
+
+.v2-root .v2-tool-host .ct-sec-label {
+  font-size: 15.5px;
+  font-weight: 700;
+  opacity: 0.84;
+  margin-bottom: 9px;
+}
+
+.v2-root .v2-tool-host .ct-table {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.v2-root .v2-tool-host .ct-trow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--cw-ctrl-radius, 9px);
+  background: var(--cw-row-bg, rgba(127, 127, 127, 0.075));
+  font-size: 15.5px;
+  flex-wrap: wrap;
+  transition: transform 0.16s var(--ease-spring), background 0.16s ease, border-color 0.16s ease;
+}
+
+.v2-root .v2-tool-host .ct-trow:hover {
+  background: var(--cw-chip-bg, rgba(127, 127, 127, 0.13));
+}
+
+.v2-root .v2-tool-host .ct-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.v2-root .v2-tool-host .ct-dot.on {
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+}
+
+.v2-root .v2-tool-host .ct-dot.off { background: #64748b; }
+
+/* Open tabs page (BrowserTabsSurface): proposal renderBrowserStatsHTML layout. */
+.v2-root .v2-tabs-total { font-size: 21px; }
+.v2-root .v2-tabs-sub { opacity: 0.76; font-size: 16px; }
+.v2-root .v2-tabs .cw-todo-input { max-width: 260px; }
+
+.v2-root .v2-tabs .ct-trow {
+  width: 100%;
+  border: 1.5px solid transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-root .v2-tabs .ct-trow[aria-current="true"] { border-color: var(--cw-accent, #087cf8); }
+
+.v2-root .v2-tabs .ct-trow > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.v2-root .v2-tabs .ct-trow img { flex: none; }
+.v2-root .v2-tabs .ct-trow > span:last-child { opacity: 0.74; }
+.v2-root .v2-tabs-status { margin: 0; color: var(--muted); }
+
+/* Daily pulse page (DailyPulseSurface): production Fortune and TodayInHistory, one card each. */
+.v2-root .v2-pulse > .ct-subcard { min-width: 0; }
+
+/*
+ * Typography for production CSS inside the host: one rule per production rule that sets
+ * font-size, font-family, letter-spacing or text-transform, re-emitted with the v2 limits
+ * (computed size at least 14px, no uppercase, no positive letter-spacing, Pretendard JP or
+ * JetBrains Mono only). Generated from the production stylesheets listed in each section.
+ */
+/* src/components/ArchIconSearch.css */
+:root body .v2-root .v2-tool-host :is(.archi-title-row h2) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.archi-badge) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-close) { font-size: 18px; }
+:root body .v2-root .v2-tool-host :is(.archi-search-input) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-search-clear) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-cat-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-cat-count) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-size-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-size-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-detail-name) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-detail-cat) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-detail-tag) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-dl-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-result-count) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-search-tag) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-icon-name) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.archi-empty) { font-size: 14px; }
+@media (max-width: 768px) {
+  :root body .v2-root .v2-tool-host :is(.archi-cat-btn) { font-size: 14px; }
+}
+:root body .v2-root .v2-tool-host :is(.archi-pager-btn) { font-size: 0.82rem; }
+:root body .v2-root .v2-tool-host :is(.archi-pager-info) { font-size: 0.82rem; }
+
+/* src/components/Base64Tool.css */
+:root body .v2-root .v2-tool-host :is(.b64-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.b64-mode-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.b64-tool-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.b64-file-info) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.b64-file-meta) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.b64-pane-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.b64-char-count) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.b64-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.b64-copy-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.b64-error) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.b64-stats) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+
+/* src/components/BriefingPanel.css */
+:root body .v2-root .v2-tool-host :is(.briefing-panel) { font-size: calc(1.05rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-panel-message) { font-size: calc(1.05rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-panel-note) { font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-panel-head) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.briefing-panel-date) { font-size: calc(1.15rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-panel-meta) { font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-panel-status) { font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-scale-button) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-scale-value) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-tab) { font-size: calc(1.05rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-section-header) { font-size: calc(1.15rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-section-count) { font-size: calc(0.9rem * var(--bf-scale, 1)); font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.briefing-item-text) { font-size: calc(1.05rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-source-chip) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-claim-chip) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-timeline-time) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-timeline-title) { font-size: calc(1.05rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-timeline-organizer) { font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-badge) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-timeline-preps) { font-size: calc(1.05rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-mail-title) { font-size: calc(1.05rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-mail-sender) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-mail-time) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: calc(0.9rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-mail-summary) { font-size: calc(1.05rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-evidence-label) { font-size: calc(0.9rem * var(--bf-scale, 1)); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.briefing-evidence-text) { font-size: calc(1.05rem * var(--bf-scale, 1)); }
+:root body .v2-root .v2-tool-host :is(.briefing-evidence) { font-size: calc(0.95rem * var(--bf-scale, 1)); }
+
+/* src/components/BrowserStats.css */
+:root body .v2-root .v2-tool-host :is(.browser-stats-mini) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.stats-tabs, .stats-windows) { font-size: 1.1rem; }
+:root body .v2-root .v2-tool-host :is(.stats-label) { font-size: max(14px, 0.75rem); }
+:root body .v2-root .v2-tool-host :is(.stats-sep) { font-size: max(14px, 0.75rem); }
+:root body .v2-root .v2-tool-host :is(.stats-detail-header) { font-size: max(14px, 0.7rem); text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.stats-detail-count) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.75rem); }
+:root body .v2-root .v2-tool-host :is(.stats-window-label) { font-size: max(14px, 0.65rem); text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.stats-window-icon) { font-size: max(14px, 0.55rem); }
+:root body .v2-root .v2-tool-host :is(.stats-window-badge) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.6rem); }
+:root body .v2-root .v2-tool-host :is(.stats-tab-title) { font-size: max(14px, 0.75rem); }
+:root body .v2-root .v2-tool-host :is(.stats-tab-domain) { font-size: max(14px, 0.6rem); font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+
+/* src/components/Calendar.css */
+:root body .v2-root .v2-tool-host :is(.calendar-nav) { font-size: 1.25rem; }
+:root body .v2-root .v2-tool-host :is(.calendar-title) { font-size: 1rem; }
+:root body .v2-root .v2-tool-host :is(.calendar-today) { font-size: max(14px, 0.75rem); }
+:root body .v2-root .v2-tool-host :is(.calendar-day-name) { font-size: 0.85rem; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.day-number) { font-size: 1.05rem; }
+:root body .v2-root .v2-tool-host :is(.holiday-name-cell) { font-size: max(14px, 0.65rem); }
+:root body .v2-root .v2-tool-host :is(.upcoming-title) { font-size: max(14px, 0.75rem); text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.upcoming-item) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.calendar-refresh) { font-size: 1rem; }
+:root body .v2-root .v2-tool-host :is(.legend-item) { font-size: max(14px, 0.7rem); }
+:root body .v2-root .v2-tool-host :is(.legend-loading) { font-size: max(14px, 0.7rem); }
+:root body .v2-root .v2-tool-host :is(.event-detail-date) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.event-tab) { font-size: max(14px, 0.65rem); }
+:root body .v2-root .v2-tool-host :is(.event-detail-close) { font-size: 0.85rem; }
+:root body .v2-root .v2-tool-host :is(.event-empty) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.event-source-badge) { font-size: max(14px, 0.6rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.event-time) { font-size: max(14px, 0.7rem); font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.event-card-title) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.event-card-venue) { font-size: max(14px, 0.7rem); }
+:root body .v2-root .v2-tool-host :is(.event-card-meta) { font-size: max(14px, 0.65rem); }
+:root body .v2-root .v2-tool-host :is(.event-card-desc) { font-size: max(14px, 0.65rem); }
+:root body .v2-root .v2-tool-host :is(.upcoming-event-item) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.upcoming-event-date) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.75rem); }
+
+/* src/components/ChatPanel.css */
+:root body .v2-root .v2-tool-host :is(.chat-title) { font-size: 0.92rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.chat-model-select) { font-size: 0.86rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.chat-history-heading) { font-size: 0.82rem; }
+:root body .v2-root .v2-tool-host :is(.chat-history-heading span:last-child, .chat-history-meta) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.chat-history-title) { font-size: 0.86rem; }
+:root body .v2-root .v2-tool-host :is(.chat-history-empty, .chat-history-error) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.chat-model-info-label) { font-size: 0.84rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.chat-model-info-value) { font-size: max(14px, 0.72rem); font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.chat-model-info-mono) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.chat-preset-chip) { font-size: max(14px, 0.72rem); font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.chat-ext-link) { font-size: max(14px, 0.72rem); font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.chat-empty) { font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.chat-empty-hint) { font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.chat-msg.user .chat-msg-content) { font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.chat-msg.assistant .chat-msg-content) { font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.chat-input) { font-size: 0.92rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.chat-no-models) { font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.markdown-body h1) { font-size: 1.1rem; }
+:root body .v2-root .v2-tool-host :is(.markdown-body h2) { font-size: 1rem; }
+:root body .v2-root .v2-tool-host :is(.markdown-body h3) { font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.markdown-body h4, .markdown-body h5, .markdown-body h6) { font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.markdown-body .code-block .code-lang) { font-size: 0.9rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.markdown-body .code-block code) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.78rem; }
+:root body .v2-root .v2-tool-host :is(.markdown-body .inline-code) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.82em); }
+:root body .v2-root .v2-tool-host :is(.markdown-body table) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.chat-trigger) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+
+/* src/components/CiCdVisualizer.css */
+:root body .v2-root .v2-tool-host :is(.cicd-title-row h2) { font-size: 16px; }
+:root body .v2-root .v2-tool-host :is(.cicd-close) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.cicd-platform-tab) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-editor-label) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-btn-sm) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-error) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-stat-val) { font-size: 18px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-stat-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.cicd-detail-header h3) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-detail-key) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-detail-value) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-env-badge) { font-size: 14px !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-when-badge) { font-size: 14px !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-allow-badge) { font-size: 14px !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-step-num) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-step-name) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-step-uses) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-step-run) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-script-cmd) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-empty) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-pipeline-name) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-trigger-tag) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cicd-stage-tag) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cicd-legend-item) { font-size: 14px; }
+@media (max-width: 600px) {
+  :root body .v2-root .v2-tool-host :is(.cicd-title-row h2) { font-size: 14px; }
+  :root body .v2-root .v2-tool-host :is(.cicd-platform-tab) { font-size: 14px; }
+  :root body .v2-root .v2-tool-host :is(.cicd-stat-val) { font-size: 15px; }
+}
+
+/* src/components/ColorPicker.css */
+:root body .v2-root .v2-tool-host :is(.cpick-header-title) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cpick-alpha-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cpick-alpha-val) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cpick-tool-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cpick-css-input) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cpick-css-input)::placeholder { font-family: "Pretendard JP Variable", sans-serif !important; }
+:root body .v2-root .v2-tool-host :is(.cpick-css-go) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cpick-preview-text) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.cpick-fmt-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cpick-fmt-value) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cpick-fmt-copied) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cpick-input-group label) { font-size: 14px; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.cpick-hex-input, .cpick-num-input) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cpick-contrast-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.cpick-contrast-chip) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cpick-harmony-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.cpick-harmony-select) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cpick-palette-label, .cpick-history-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+
+/* src/components/CronEditor.css */
+:root body .v2-root .v2-tool-host :is(.cron-header-title) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.cron-header-count) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-sidebar-title) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.cron-expr-name) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-expr-cron) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cron-name-input) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-input) { font-size: 18px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.cron-copy-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-sec-toggle) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-field-name) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.cron-field-token) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cron-error) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-description) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-feditor-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-feditor-value) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cron-fq-btn) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cron-grid-btn) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cron-range-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-range-input) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cron-section-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.cron-preset-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-preset-cron) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cron-run-idx) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-run-date) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-run-time) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cron-run-rel) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-cheat-summary) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-cheat-table) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.cron-cheat-table th) { text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.cron-cheat-table td:first-child) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.cron-cheat-format code) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+
+/* src/components/DnsLookup.css */
+:root body .v2-root .v2-tool-host :is(.dns-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.dns-input) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.dns-type-btn) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.dns-lookup-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.dns-all-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.dns-error) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.dns-results-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.dns-table-head) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.72rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.dns-table-row) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.dns-col-ttl) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.dns-type-badge) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.dns-copied) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.dns-history-domain) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.dns-history-type) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.dns-history-time) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.68rem); }
+:root body .v2-root .v2-tool-host :is(.dns-stats) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+
+/* src/components/EpochConverter.css */
+:root body .v2-root .v2-tool-host :is(.ep-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.ep-now-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.ep-now-value) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.ep-refresh-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.ep-section-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.ep-input) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.ep-error) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.ep-result-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.ep-result-value) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.86rem; }
+:root body .v2-root .v2-tool-host :is(.ep-copied) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.ep-stats) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+
+/* src/components/ExcelToMarkdown.css */
+:root body .v2-root .v2-tool-host :is(.e2m-title-row h2) { font-size: 16px; }
+:root body .v2-root .v2-tool-host :is(.e2m-close) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.e2m-toolbar-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.e2m-btn-sm) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-textarea)::placeholder { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-paste-hint) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-opt-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-opt-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-toggle) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-stat) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.e2m-stat-sep) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-btn-copy) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-output-code) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-preview-table) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.e2m-history-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.e2m-history-meta) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.e2m-history-preview) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+@media (max-width: 600px) {
+  :root body .v2-root .v2-tool-host :is(.e2m-title-row h2) { font-size: 14px; }
+}
+
+/* src/components/ExchangeRate.css */
+:root body .v2-root .v2-tool-host :is(.exchange-pair) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.currency-flag) { font-size: 1rem; }
+:root body .v2-root .v2-tool-host :is(.exchange-value) { font-size: 1.2rem; }
+:root body .v2-root .v2-tool-host :is(.exchange-updated) { font-size: max(14px, 0.75rem); }
+
+/* src/components/Fortune.css */
+:root body .v2-root .v2-tool-host :is(.score-emoji) { font-size: 1.75rem; }
+:root body .v2-root .v2-tool-host :is(.score-value) { font-size: 1.5rem; }
+:root body .v2-root .v2-tool-host :is(.score-label) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.fortune-message) { font-size: 1rem; }
+:root body .v2-root .v2-tool-host :is(.fortune-icon) { font-size: 1rem; }
+:root body .v2-root .v2-tool-host :is(.fortune-text) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.lucky-label) { font-size: max(14px, 0.7rem); text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.lucky-value) { font-size: 0.95rem; }
+
+/* src/components/GitlabToGithub.css */
+:root body .v2-root .v2-tool-host :is(.gl2gh-title-row h2) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-close) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-panel-label) { font-size: 14px; letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-btn-sm) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-tab) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-stat-val) { font-size: 16px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-stat-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-msg) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-msg-icon) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-output-label) { font-size: 14px; letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-output-code) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-map-table) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-map-table th) { text-transform: none; font-size: 14px; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-map-gitlab) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-map-github) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.gl2gh-map-desc) { font-size: 14px; }
+
+/* src/components/InfraDashboard.css */
+:root body .v2-root .v2-tool-host :is(.infra-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.infra-tab) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.86rem; }
+:root body .v2-root .v2-tool-host :is(.infra-error) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.infra-sum-val) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 1.4rem; }
+:root body .v2-root .v2-tool-host :is(.infra-sum-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.infra-node-name) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.infra-node-type) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.68rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.infra-node-source) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.62rem); }
+:root body .v2-root .v2-tool-host :is(.infra-chart-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.68rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.infra-donut-text) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.infra-node-detail) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.infra-ns-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.infra-ns-name) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.infra-ns-count) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.infra-device-row) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.infra-device-os) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.infra-device-seen) { font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.infra-nas-info) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.infra-nas-fw) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.infra-nas-uptime) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.infra-vol-header) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.infra-disk-id) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.infra-disk-model) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.infra-disk-meta) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.infra-net-item) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.infra-share-item) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.infra-share-path) { font-size: max(14px, 0.68rem); }
+:root body .v2-root .v2-tool-host :is(.infra-conn-item) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+
+/* src/components/IpLookup.css */
+:root body .v2-root .v2-tool-host :is(.ip-header-title) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-header-badge) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.ip-search-input) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.ip-search-btn, .ip-my-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-error) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-loading) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-empty) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-map-link) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-table-header) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.ip-copy-all) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-row-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-row-value) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.ip-row-copied) { font-size: 14px; font-family: "Pretendard JP Variable", sans-serif !important; }
+:root body .v2-root .v2-tool-host :is(.ip-sidebar-title) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.ip-sidebar-clear) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-history-empty) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.ip-history-ip) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.ip-history-meta) { font-size: 14px; }
+
+/* src/components/JsonFormatter.css */
+:root body .v2-root .v2-tool-host :is(.jf-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.jf-header-badge) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.jf-indent-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.jf-indent-btn) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.jf-tool-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.jf-error-text) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.jf-error-text span) { font-size: max(14px, 0.68rem); }
+:root body .v2-root .v2-tool-host :is(.jf-error-pos) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.62rem) !important; }
+:root body .v2-root .v2-tool-host :is(.jf-pane-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.jf-line-count) { letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.jf-char-count) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.jf-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.jf-line-nums) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.jf-output-code) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.jf-output-placeholder) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.jf-search-input) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.62rem); }
+:root body .v2-root .v2-tool-host :is(.jf-search-count) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.jf-search-item) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.jf-search-more) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.jf-copy-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.jf-stats) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+
+/* src/components/LoadingProgress.css */
+:root body .v2-root .v2-tool-host :is(.loading-progress) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.loading-progress__label) { font-size: clamp(0.96rem, 1.4vw, 1.08rem); }
+:root body .v2-root .v2-tool-host :is(.loading-progress__value) { font-size: 0.84rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.loading-progress__detail) { font-size: 0.78rem; }
+:root body .v2-root .v2-tool-host :is(.loading-progress.is-compact .loading-progress__label) { font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.loading-progress.is-compact .loading-progress__detail) { font-size: max(14px, 0.72rem); }
+
+/* src/components/MarkdownPreview.css */
+:root body .v2-root .v2-tool-host :is(.md-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.md-toolbar-btn) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.md-statusbar) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.md-pane-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.md-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.md-preview-content) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.md-rendered h1) { font-size: 1.8rem; }
+:root body .v2-root .v2-tool-host :is(.md-rendered h2) { font-size: 1.4rem; }
+:root body .v2-root .v2-tool-host :is(.md-rendered h3) { font-size: 1.15rem; }
+:root body .v2-root .v2-tool-host :is(.md-rendered h4) { font-size: 1rem; }
+:root body .v2-root .v2-tool-host :is(.md-rendered code.inline-code) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.85em); }
+:root body .v2-root .v2-tool-host :is(.md-rendered .code-block .code-lang) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.md-rendered .code-block code) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.md-rendered table) { font-size: 0.92rem; }
+
+/* src/components/MermaidEditor.css */
+:root body .v2-root .v2-tool-host :is(.mm-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.mm-tool-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.mm-template-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.mm-error) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.mm-pane-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.mm-char-count) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.mm-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.78rem; }
+
+/* src/components/NasBrowser.css */
+:root body .v2-root .v2-tool-host :is(.nb-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.nb-tool-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.nb-bc-item) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.nb-bc-sep) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.nb-error) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.nb-err-close) { font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.nb-input) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.86rem; }
+:root body .v2-root .v2-tool-host :is(.nb-btn-ok) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.nb-btn-cancel) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.nb-empty) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.86rem; }
+:root body .v2-root .v2-tool-host :is(.nb-connect-text) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.nb-connect-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.nb-share-name) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.nb-file-row) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.nb-file-size) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.nb-file-time) { font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.nb-act-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.nb-statusbar) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+
+/* src/components/NotesPanel.css */
+:root body .v2-root .v2-tool-host :is(.notes-title) { font-size: 0.92rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.notes-search-input) { font-size: 0.92rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.notes-meta-title) { font-size: 0.78rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.notes-meta-time) { font-size: max(14px, 0.68rem); font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.notes-textarea) { font-size: 0.9rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.notes-saving) { font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.notes-list-title) { font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.notes-list-preview) { font-size: 0.86rem; }
+:root body .v2-root .v2-tool-host :is(.notes-list-date) { font-size: 0.84rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.notes-list-date-full) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.notes-empty) { font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.notes-trigger) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.notes-trigger-count) { font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.notes-nav-counter) { font-size: 0.84rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+
+/* src/components/PasswordGenerator.css */
+:root body .v2-root .v2-tool-host :is(.pwgen-header-title) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-password-text) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 15px; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.pwgen-action-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-strength-info) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-entropy) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-section-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.pwgen-preset-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-mode-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-setting-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-length-input) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.pwgen-checkbox-text) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.pwgen-advanced-toggle) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-custom-input) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.pwgen-sep-btn) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.pwgen-sidebar-title) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.pwgen-sidebar-clear) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-history-empty) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.pwgen-history-pw) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.pwgen-history-meta) { font-size: 14px; }
+
+/* src/components/RbacVisualizer.css */
+:root body .v2-root .v2-tool-host :is(.rbac-title-row h2) { font-size: 16px; }
+:root body .v2-root .v2-tool-host :is(.rbac-subtitle) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-close) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.rbac-editor-label) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.rbac-btn-sm) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-error) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-stat-val) { font-size: 18px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.rbac-stat-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.rbac-detail-header h3) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.rbac-detail-badge) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-detail-key) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-detail-value) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.rbac-conn-type) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-conn-name) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.rbac-rule-label) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.rbac-resource-tag) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.rbac-verb-tag) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.rbac-rule-apis) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.rbac-perm-role) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.rbac-perm-ns) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-search-input) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-filter-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-empty) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-layer-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.rbac-legend-item) { font-size: 14px; }
+@media (max-width: 600px) {
+  :root body .v2-root .v2-tool-host :is(.rbac-title-row h2) { font-size: 14px; }
+}
+
+/* src/components/RegexTester.css */
+:root body .v2-root .v2-tool-host :is(.rx-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.rx-slash) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.rx-pattern-input) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.rx-flag-btn) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.rx-replace-toggle) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.rx-error) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.rx-replace-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.rx-replace-input) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.86rem; }
+:root body .v2-root .v2-tool-host :is(.rx-pane-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.rx-char-count) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.rx-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.rx-highlight-area) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.rx-match-item) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.rx-match-idx) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.rx-match-pos) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.rx-group) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.rx-copied-tip) { font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.rx-replaced-text) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.rx-copy-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.rx-stats) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.76rem); }
+
+/* src/components/RepoCatalog.css */
+:root body .v2-root .v2-tool-host :is(.repocat-title) { font-size: 17px; }
+:root body .v2-root .v2-tool-host :is(.repocat-count) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.repocat-stale) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.repocat-error) { font-size: 16px; }
+:root body .v2-root .v2-tool-host :is(.repocat-tab) { font-size: 16px; }
+:root body .v2-root .v2-tool-host :is(.repocat-tab-n) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.repocat-section-name) { font-size: 15px; letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.repocat-section-n) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.repocat-card-name) { font-size: 16px; }
+:root body .v2-root .v2-tool-host :is(.repocat-badge) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.repocat-card-desc) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.repocat-card-meta) { font-size: 14px; }
+
+/* src/components/SloCalculator.css */
+:root body .v2-root .v2-tool-host :is(.slo-header-title) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.slo-section-title) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.slo-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-nines-badge) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-target-input) { font-size: 24px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-target-pct) { font-size: 20px; }
+:root body .v2-root .v2-tool-host :is(.slo-quick-btn) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-window-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-copy-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-budget-value) { font-size: 36px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; letter-spacing: -1px; }
+:root body .v2-root .v2-tool-host :is(.slo-budget-desc) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-budget-bar-labels) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-window-card-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-window-card-value) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-reverse-input) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-reverse-per) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-reverse-arrow) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-reverse-slo) { font-size: 15px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-reverse-nines) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-dep-name) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-dep-slo-input) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-dep-pct) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-composite-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-composite-value) { font-size: 16px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-composite-budget) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-composite-note) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-type-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-field-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-input) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-add-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-result) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-ratio) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-status) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-clear) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-h-time) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-h-ratio) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.slo-sli-h-status) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-ref-summary) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-ref-table) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.slo-ref-table th) { text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.slo-ref-table td) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+@media (max-width: 768px) {
+  :root body .v2-root .v2-tool-host :is(.slo-target-input) { font-size: 18px; }
+  :root body .v2-root .v2-tool-host :is(.slo-budget-value) { font-size: 26px; }
+}
+
+/* src/components/SpeedTest.css */
+:root body .v2-root .v2-tool-host :is(.speed-mini-text) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.75rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.speed-header-title) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.speed-header-server) { font-size: max(14px, 0.7rem); }
+:root body .v2-root .v2-tool-host :is(.speed-gauge-number) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 2.8rem; }
+:root body .v2-root .v2-tool-host :is(.speed-gauge-unit) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.speed-gauge-label) { font-size: max(14px, 0.7rem); text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.speed-stat-value) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 1.15rem; }
+:root body .v2-root .v2-tool-host :is(.speed-stat-label) { font-size: max(14px, 0.65rem); text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.speed-stat-unit) { font-size: max(14px, 0.65rem); }
+:root body .v2-root .v2-tool-host :is(.speed-graph-title) { font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.speed-graph-range) { font-size: max(14px, 0.65rem); font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.speed-detail-label) { font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.speed-detail-value) { font-size: max(14px, 0.75rem); font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.speed-badge) { font-size: max(14px, 0.6rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.speed-start-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.85rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.speed-data-note) { font-size: max(14px, 0.65rem); }
+@media (max-width: 640px) {
+  :root body .v2-root .v2-tool-host :is(.speed-gauge-number) { font-size: 2.2rem; }
+  :root body .v2-root .v2-tool-host :is(.speed-stat-value) { font-size: 1rem; }
+}
+
+/* src/components/SubnetVisualizer.css */
+:root body .v2-root .v2-tool-host :is(.subnet-header-title) { font-size: 15px; }
+:root body .v2-root .v2-tool-host :is(.subnet-header-count) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-section-title) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.subnet-vpc-input) { font-size: 15px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-vpc-info) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-preset-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-add-input) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-add-input.cidr) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-add-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-split-select) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-split-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-clear-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-list-name) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-list-cidr) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-list-hosts) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-list-err) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-list-empty) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-warnings) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-viz-range) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-viz-block-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-viz-tick) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-util-info) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-block-name) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-block-cidr) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-block-stats span) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-detail-name) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-detail-cidr) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-detail-label) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-detail-value) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-aws-ip) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-aws-desc) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-free-range) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.subnet-free-size) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-free-more) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.subnet-no-vpc) { font-size: 14px; }
+@media (max-width: 768px) {
+  :root body .v2-root .v2-tool-host :is(.subnet-viz-tick) { font-size: 14px; }
+}
+
+/* src/components/TerraformParser.css */
+:root body .v2-root .v2-tool-host :is(.tfp-title-row h2) { font-size: 16px; }
+:root body .v2-root .v2-tool-host :is(.tfp-close) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-editor-label) { font-size: 14px; letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.tfp-btn-sm) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-error) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.tfp-meta-key) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.tfp-meta-val) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.tfp-cat-chip) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-section-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.tfp-output-name) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.tfp-output-value) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.tfp-search-input) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-view-btn) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-empty) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-empty-list) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-res-address) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.tfp-res-cat) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.tfp-res-mode) { font-size: 14px; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.tfp-res-id) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.tfp-tag) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.tfp-deps-label) { font-size: 14px; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.tfp-dep-link) { font-size: 14px; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.tfp-attrs-label) { font-size: 14px; text-transform: none; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.tfp-attrs-json) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-table) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-table th) { text-transform: none; font-size: 14px; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.tfp-table-cat) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-table-addr) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.tfp-table-id) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-table-prov) { font-size: 14px; }
+:root body .v2-root .v2-tool-host :is(.tfp-legend-item) { font-size: 14px; }
+
+/* src/components/TextCounter.css */
+:root body .v2-root .v2-tool-host :is(.tc-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; }
+:root body .v2-root .v2-tool-host :is(.tc-tool-btn) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.tc-textarea) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.tc-stat-value) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 1rem; }
+:root body .v2-root .v2-tool-host :is(.tc-stat-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.72rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.tc-copied) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.68rem); }
+:root body .v2-root .v2-tool-host :is(.tc-freq-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.72rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.tc-freq-item) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+:root body .v2-root .v2-tool-host :is(.tc-freq-count) { font-size: max(14px, 0.76rem); }
+:root body .v2-root .v2-tool-host :is(.tc-longest-word) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.84rem; }
+
+/* src/components/TodayInHistory.css */
+:root body .v2-root .v2-tool-host :is(.history-date) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.event-year) { font-size: 0.9rem; }
+:root body .v2-root .v2-tool-host :is(.event-text) { font-size: 0.9rem; }
+
+/* src/components/TodoList.css */
+:root body .v2-root .v2-tool-host :is(.todo-input) { font-size: 0.95rem; }
+:root body .v2-root .v2-tool-host :is(.todo-add-btn) { font-size: 1.25rem; }
+:root body .v2-root .v2-tool-host :is(.todo-checkbox) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.todo-text) { font-size: 0.95rem; }
+:root body .v2-root .v2-tool-host :is(.todo-delete) { font-size: 1.25rem; }
+:root body .v2-root .v2-tool-host :is(.todo-count) { font-size: 0.85rem; }
+:root body .v2-root .v2-tool-host :is(.todo-clear) { font-size: 0.8rem; }
+
+/* src/components/UnitConverter.css */
+:root body .v2-root .v2-tool-host :is(.uc-header-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.92rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.uc-header-count) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.uc-cat-name) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.uc-field-label) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.uc-select) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.uc-input) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 1.4rem; }
+:root body .v2-root .v2-tool-host :is(.uc-formula) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.9rem; letter-spacing: normal; }
+:root body .v2-root .v2-tool-host :is(.uc-ref-title) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: max(14px, 0.76rem); letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.uc-ref-header) { font-family: "Pretendard JP Variable", sans-serif !important; font-size: 0.9rem; letter-spacing: normal; text-transform: none; }
+:root body .v2-root .v2-tool-host :is(.uc-ref-row) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: 0.86rem; }
+@media (max-width: 768px) {
+  :root body .v2-root .v2-tool-host :is(.uc-cat-name) { font-size: 0.9rem; }
+  :root body .v2-root .v2-tool-host :is(.uc-input) { font-size: 1.1rem; }
+}
+
+/* src/components/Weather.css */
+:root body .v2-root .v2-tool-host :is(.weather-icon) { font-size: 3.5rem; }
+:root body .v2-root .v2-tool-host :is(.temp-current) { font-size: 2.5rem; }
+:root body .v2-root .v2-tool-host :is(.temp-desc) { font-size: 0.95rem; }
+:root body .v2-root .v2-tool-host :is(.detail-label) { font-size: 0.85rem; }
+:root body .v2-root .v2-tool-host :is(.detail-value) { font-size: 0.95rem; }
+:root body .v2-root .v2-tool-host :is(.weather-location) { font-size: 0.85rem; }
+:root body .v2-root .v2-tool-host :is(.wx-alert) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.wx-air-title) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.wx-air-badge) { font-size: max(14px, 0.75rem); }
+:root body .v2-root .v2-tool-host :is(.wx-air-detail) { font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.wx-section-title) { font-size: 0.78rem; }
+:root body .v2-root .v2-tool-host :is(.wx-hour-t) { font-size: max(14px, 0.7rem); }
+:root body .v2-root .v2-tool-host :is(.wx-hour-pop) { font-size: max(14px, 0.68rem); }
+:root body .v2-root .v2-tool-host :is(.wx-hour-temp) { font-size: 0.82rem; }
+:root body .v2-root .v2-tool-host :is(.wx-day-dow) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.wx-day-pop) { font-size: max(14px, 0.72rem); }
+:root body .v2-root .v2-tool-host :is(.wx-day-temp) { font-size: 0.8rem; }
+:root body .v2-root .v2-tool-host :is(.wx-source) { font-size: max(14px, 0.7rem); }
+
+/* src/features/bookmarks/bookmarks.css */
+:root body .v2-root .v2-tool-host :is(.bookmarks-manager-toolbar b) { font-size: 1.15rem; }
+:root body .v2-root .v2-tool-host :is(.bookmark-category h3) { font-size: 1.1rem; }
+:root body .v2-root .v2-tool-host :is(.bookmark-quick-badge) { font-size: max(14px, .72rem); }
+:root body .v2-root .v2-tool-host :is(.bookmark-form label > span, .bookmark-category-form label > span) { font-size: .85rem; }
+
+/* src/layouts/split-console.css */
+:root body .v2-root .v2-tool-host :is(.split-service-grid span, .split-quick-links span) { font-size: 0.85rem; }
