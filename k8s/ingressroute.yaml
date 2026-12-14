@@ -1,8 +1,10 @@
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: seonology-clock-page
+  name: seonology-board-page
   namespace: seonology-apps
+  labels:
+    app.kubernetes.io/name: seonology-clock-page
 spec:
   entryPoints:
     - websecure
@@ -35,8 +37,10 @@ spec:
       namespace: kube-system
 ---
 # clock.seonology.com 은 board.seonology.com 으로 옮겼다. 모든 경로·쿼리를 그대로 영구 리다이렉트한다.
-# Google/Microsoft OAuth 콜백(redirectUri)이 외부 콘솔에 clock 주소로 등록돼 있어, /api/auth/*/callback 도
-# 이 리다이렉트로 board 에 도달한다. 그래서 인증 미들웨어 없이 리다이렉트만 한다.
+# Google/Microsoft OAuth 콜백(redirectUri)이 외부 콘솔에 clock 주소로 등록돼 있어 /api/auth/*/callback 도
+# 이 리다이렉트로 board 에 도달한다(state·PKCE 는 서버 메모리에 있어 호스트가 바뀌어도 성립).
+# 라우트는 앱 서비스가 아니라 noop@internal 로 보내 정규식이 맞지 않는 요청도 인증 없이 앱에 닿지 않게 한다.
+# 정규식은 대소문자와 포트가 붙은 Host 도 받도록 넓혔다.
 # 근거: https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/redirectregex/
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -47,14 +51,14 @@ metadata:
     app.kubernetes.io/name: seonology-clock-page
 spec:
   redirectRegex:
-    regex: "^https://clock\\.seonology\\.com/(.*)"
-    replacement: "https://board.seonology.com/${1}"
+    regex: "(?i)^https?://clock\\.seonology\\.com(:\\d+)?/(.*)"
+    replacement: "https://board.seonology.com/${2}"
     permanent: true
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: seonology-clock-page-redirect
+  name: seonology-clock-page
   namespace: seonology-apps
   labels:
     app.kubernetes.io/name: seonology-clock-page
@@ -66,8 +70,8 @@ spec:
       kind: Rule
       priority: 10
       services:
-        - name: seonology-clock-page
-          port: 80
+        - name: noop@internal
+          kind: TraefikService
       middlewares:
         - name: seonology-clock-page-to-board
   tls:
