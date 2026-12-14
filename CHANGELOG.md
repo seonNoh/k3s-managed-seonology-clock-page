@@ -1,3 +1,13 @@
+## [1.65.0] - 2026-12-15
+
+### Features
+
+- feat(v2): set the Sonoma design as v2 and open it by default; keep the Split and Classic screens as v1
+- feat(v2): map every live feature to v2 panel surfaces with back navigation, panel and full-screen modes
+- feat(v2): move palette, background effects, time zone, language and color mode into a settings menu
+- feat(v2): add live weather background effects
+- feat: serve the dashboard at board.seonology.com; clock.seonology.com redirects to it
+
 ## [1.64.0] - 2026-12-06
 
 ### Features
