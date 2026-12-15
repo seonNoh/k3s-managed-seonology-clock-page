@@ -4,6 +4,7 @@ import Clock from '../../components/Clock.jsx';
 import CursorCanvas from '../../components/CursorCanvas.jsx';
 import { SpeedTestMini } from '../../components/SpeedTestMini.jsx';
 import { DASHBOARD_LINK_GROUPS } from '../../features/dashboard/dashboardLinks.js';
+import { isWebUrl, useIdeLinks } from '../../features/dashboard/ideLinks.js';
 import CursorGlow from '../../features/effects/CursorGlow.jsx';
 import { SHELL_TEXT, pick } from './i18n.js';
 import { Icon, ICON_NAMES } from './icons.jsx';
@@ -294,18 +295,30 @@ const shortcutIcons = {
   'VS Code': 'vscode', IntelliJ: 'intellij', Kiro: 'zap', 'Anti Gravity': 'spark',
 };
 
+const schemeIcons = { vscode: 'vscode', jetbrains: 'intellij', kiro: 'zap', antigravity: 'spark' };
+
+function ideIcon(name, url) {
+  return shortcutIcons[name] ?? schemeIcons[url.split(':')[0].toLowerCase()] ?? 'link';
+}
+
 function Shortcuts({ links }) {
+  const ideLinks = useIdeLinks();
   return (
     <div id="s1-shortcuts-host" className="s1-shortcuts-stack">
       {[false, true].map((build) => (
         <div key={String(build)} className="s1-shortcut-row">
-          {DASHBOARD_LINK_GROUPS.filter((group) => (group.id === 'build') === build).flatMap(({ links }) => links)
+          {!build && DASHBOARD_LINK_GROUPS.filter((group) => group.id !== 'build').flatMap(({ links }) => links)
             .map(({ href, name }) => (
-              <a className="s1-app-icon" key={href} href={href} target={build ? undefined : '_blank'} rel="noopener noreferrer">
+              <a className="s1-app-icon" key={href} href={href} target="_blank" rel="noopener noreferrer">
                 <Icon name={shortcutIcons[name] ?? 'link'} /><span>{name}</span>
-                {build && <span className="s1-ide-tag mono">IDE</span>}
               </a>
             ))}
+          {build && ideLinks.map(({ id, name, url }) => (
+            <a className="s1-app-icon" key={id} href={url} {...(isWebUrl(url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+              <Icon name={ideIcon(name, url)} /><span>{name}</span>
+              <span className="s1-ide-tag mono">IDE</span>
+            </a>
+          ))}
           {!build && links?.slice(0, 4).map(({ id, name, url, color, icon }) => (
             <a className="s1-app-icon s1-pin" key={id} href={getSafeExternalUrl(url)} target="_blank" rel="noopener noreferrer"
               style={{ '--pin': color || 'var(--accent)' }}>

@@ -1,3 +1,9 @@
+## [1.66.0] - 2026-12-15
+
+### Features
+
+- feat: make the home IDE shortcuts editable in a new IDE tab next to Services and Bookmarks (stored server-side, add/edit/delete/reorder/reset)
+
 ## [1.65.1] - 2026-12-15
 
 ### Refactors

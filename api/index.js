@@ -9,6 +9,7 @@ const { createLiteLLMClient } = require('./chat/litellm-client');
 const { createNasPathPolicy } = require('./domains/nas/path-policy');
 const { createUploadBoundary, writeWithBackpressure } = require('./domains/nas/nas-uploader');
 const { createAtomicJsonStore } = require('./infrastructure/storage/atomic-json-store');
+const { DEFAULT_IDE_LINKS, parseIdeLinksInput, sanitizeIdeLinks } = require('./domains/ide-links/ide-links');
 const {
   isValidBookmarkCollection,
   normalizeExternalUrl,
@@ -529,6 +530,35 @@ app.patch('/api/bookmarks/categories/:categoryId/bookmarks/:bookmarkId', async (
   } catch (err) {
     console.error('Error updating bookmark:', err);
     res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to update bookmark' });
+  }
+});
+
+// ===== IDE SHORTCUTS API =====
+const ideLinksStore = createAtomicJsonStore({
+  filePath: path.join(BOOKMARKS_DIR, 'ide-links.json'),
+  defaultValue: { links: DEFAULT_IDE_LINKS },
+  validate: value => Boolean(value && Array.isArray(value.links)),
+});
+
+app.get('/api/ide-links', async (req, res) => {
+  try {
+    const data = await ideLinksStore.read();
+    res.json({ links: sanitizeIdeLinks(data.links) });
+  } catch (err) {
+    console.error('Error reading IDE links:', err);
+    res.status(500).json({ error: 'Failed to read IDE links' });
+  }
+});
+
+app.put('/api/ide-links', async (req, res) => {
+  const parsed = parseIdeLinksInput(req.body?.links);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  try {
+    await ideLinksStore.update(() => ({ links: parsed.links }));
+    res.json({ links: parsed.links });
+  } catch (err) {
+    console.error('Error saving IDE links:', err);
+    res.status(500).json({ error: 'Failed to save IDE links' });
   }
 });
 

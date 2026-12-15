@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { getSafeExternalUrl, requestJson } from '../../api/client.js';
 import LoadingProgress from '../../components/LoadingProgress.jsx';
 import BookmarksManager from '../bookmarks/BookmarksManager.jsx';
+import IdeLinksManager from './IdeLinksManager.jsx';
 
 export default function ServiceHub({ initialTab = 'services' }) {
   const [tab, setTab] = useState(initialTab);
@@ -28,6 +29,7 @@ export default function ServiceHub({ initialTab = 'services' }) {
       <div className="service-hub-tabs" role="tablist" aria-label="SEONOLOGY 콘텐츠">
         <button type="button" role="tab" aria-selected={tab === 'services'} onClick={() => setTab('services')}>Services</button>
         <button type="button" role="tab" aria-selected={tab === 'bookmarks'} onClick={() => setTab('bookmarks')}>Bookmarks</button>
+        <button type="button" role="tab" aria-selected={tab === 'ide'} onClick={() => setTab('ide')}>IDE</button>
       </div>
       {tab === 'services' && (
         <div className="split-service-grid" role="tabpanel" data-capability="services">
@@ -42,6 +44,7 @@ export default function ServiceHub({ initialTab = 'services' }) {
         </div>
       )}
       {tab === 'bookmarks' && <div role="tabpanel"><BookmarksManager /></div>}
+      {tab === 'ide' && <div role="tabpanel"><IdeLinksManager /></div>}
     </div>
   );
 }

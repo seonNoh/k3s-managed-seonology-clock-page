@@ -11,6 +11,7 @@ import { usePersistentPreference } from '../hooks/usePersistentPreference.js';
 import { getClockTemplate } from '../features/clock/clockCatalog.js';
 import { CURSOR_ANIMATIONS, CURSOR_GLOW_EFFECTS } from '../features/effects/effectCatalog.js';
 import { DASHBOARD_LINK_GROUPS } from '../features/dashboard/dashboardLinks.js';
+import { useIdeLinks } from '../features/dashboard/ideLinks.js';
 import {
   GoogleSearch,
   BriefingSummary,
@@ -58,6 +59,7 @@ function SplitConsoleDashboard({
   snowEnabled,
   onSnowEnabledChange,
 }) {
+  const ideLinks = useIdeLinks();
   const [activeModal, setActiveModal] = useState(null);
   const [activeToolId, setActiveToolId] = useState(null);
   const [toolReturnTarget, setToolReturnTarget] = useState(null);
@@ -200,7 +202,7 @@ function SplitConsoleDashboard({
             <section className="split-link-group" key={group.id}>
               <header><span>{group.index}</span><h2>{group.name}</h2></header>
               <div>
-                {group.links.map((link) => {
+                {(group.id === 'build' ? ideLinks.map(({ name, url }) => ({ name, href: url })) : group.links).map((link) => {
                   const external = link.href.startsWith('http');
                   return <a key={link.name} href={link.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{link.name}</a>;
                 })}
