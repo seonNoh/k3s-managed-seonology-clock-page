@@ -22,6 +22,11 @@ async function init() {
     lastSync: null,
     ...result.config,
   };
+  // clock.seonology.com 은 board 로 옮겨졌다. 저장된 옛 주소는 board 로 바꾼다(background.js 와 같은 규칙).
+  if (/^https:\/\/clock\.seonology\.com\/?$/i.test(currentConfig.apiUrl || '')) {
+    currentConfig.apiUrl = 'https://board.seonology.com';
+    await chrome.storage.local.set({ config: currentConfig });
+  }
 
   $enabled.checked = currentConfig.enabled;
   $apiUrl.value = currentConfig.apiUrl;

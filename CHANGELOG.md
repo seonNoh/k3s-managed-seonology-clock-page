@@ -1,3 +1,9 @@
+## [1.66.1] - 2026-12-15
+
+### Bug Fixes
+
+- fix(extension): move a saved clock.seonology.com API address to board.seonology.com so browser stats and bookmark sync stop failing on the clock client-certificate request; bump the extension to 1.1.0
+
 ## [1.66.0] - 2026-12-15
 
 ### Features

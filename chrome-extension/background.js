@@ -11,9 +11,22 @@ const DEFAULT_CONFIG = {
 };
 
 // ===== Config helpers =====
+// clock.seonology.com 은 board.seonology.com 으로 옮겨졌다. clock 은 TLS 에서 클라이언트 인증서를
+// 요청하므로 탭이 없는 서비스 워커의 요청은 인증서를 고르지 못해 실패한다. 저장된 옛 주소를 board 로 바꾼다.
+const LEGACY_API_HOSTS = new Set(['clock.seonology.com']);
+
 async function getConfig() {
   const result = await chrome.storage.local.get('config');
-  return { ...DEFAULT_CONFIG, ...result.config };
+  const config = { ...DEFAULT_CONFIG, ...result.config };
+  try {
+    if (LEGACY_API_HOSTS.has(new URL(config.apiUrl).hostname)) {
+      config.apiUrl = DEFAULT_CONFIG.apiUrl;
+      await chrome.storage.local.set({ config });
+    }
+  } catch {
+    config.apiUrl = DEFAULT_CONFIG.apiUrl;
+  }
+  return config;
 }
 
 async function setConfig(partial) {
