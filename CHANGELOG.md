@@ -1,3 +1,9 @@
+## [1.66.2] - 2026-12-15
+
+### Bug Fixes
+
+- fix(extension): show a button in the popup that requests the board.seonology.com site permission Chrome withheld after the update; bump the extension to 1.2.0
+
 ## [1.66.1] - 2026-12-15
 
 ### Bug Fixes

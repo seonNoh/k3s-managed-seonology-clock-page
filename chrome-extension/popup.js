@@ -182,5 +182,34 @@ chrome.runtime.onMessage.addListener((message) => {
   }
 });
 
+// ===== Site access =====
+// 업데이트로 추가된 host_permissions 는 Chrome 이 허용하지 않은 채로 둘 수 있다.
+// 이때 API 요청이 Failed to fetch 로 실패하므로 팝업에서 권한을 직접 요청한다.
+const $accessSection = document.getElementById('accessSection');
+const $grantAccess = document.getElementById('grantAccess');
+
+function apiOriginPattern() {
+  try {
+    return `${new URL(currentConfig.apiUrl).origin}/*`;
+  } catch {
+    return 'https://board.seonology.com/*';
+  }
+}
+
+async function checkAccess() {
+  const origins = [apiOriginPattern()];
+  const granted = await chrome.permissions.contains({ origins });
+  $accessSection.hidden = granted;
+  $grantAccess.textContent = `${new URL(origins[0].replace('/*', '')).host} 접근 허용`;
+}
+
+$grantAccess.addEventListener('click', async () => {
+  const granted = await chrome.permissions.request({ origins: [apiOriginPattern()] });
+  if (granted) {
+    $accessSection.hidden = true;
+    chrome.runtime.sendMessage({ type: 'getBrowserStats' });
+  }
+});
+
 // ===== Init =====
-init();
+init().then(checkAccess);
