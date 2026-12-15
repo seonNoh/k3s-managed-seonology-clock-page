@@ -10,6 +10,8 @@
 | --- | --- |
 | 저장소 및 런타임 | `BOOKMARKS_DIR`, `PORT`, `CATALOG_INTERVAL_MS`, `ICONS_BASE`, `CLIPBOARD_DIR`, `CLIPBOARD_MAX_IMAGE_BYTES`, `CLIPBOARD_MAX_TOTAL_BYTES`, `CLIPBOARD_MAX_ITEMS` |
 | 브라우저 origin | `CORS_ALLOWED_ORIGINS` |
+| 네이티브 앱 인증(필수) | `MOBILE_OIDC_ISSUER`, `MOBILE_OIDC_AUDIENCE`, `MOBILE_OIDC_ALLOWED_CLIENTS` |
+| 네이티브 앱 인증(선택) | `MOBILE_OIDC_JWKS_URL`, `MOBILE_OIDC_ALLOWED_USERS` |
 | OAuth·cloud | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_REDIRECT_URI`, `GITHUB_CATALOG_TOKEN`, `CLOUD_TOKEN_ENCRYPTION_KEY` |
 | NAS | `NAS_HOST`, `NAS_PORT`, `NAS_ACCOUNT`, `NAS_PASSWORD`, `NAS_ALLOWED_ROOTS`, `NAS_CA_PATH`, `NAS_TLS_SERVERNAME`, `NAS_MAX_UPLOAD_BYTES`, `NAS_MAX_UPLOAD_FILES` |
 | AI Chat | `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LITELLM_TIMEOUT_MS`, `LITELLM_ALLOWED_MODELS`, `AGENT_PLATFORM_URL`, `AGENT_TOKEN_URL`, `AGENT_CLIENT_ID`, `AGENT_CLIENT_SECRET`, `AGENT_TIMEOUT_MS`, `AGENT_POLL_INTERVAL_MS` |
@@ -39,6 +41,25 @@ nginx는 `/health`와 `/api/`를 loopback Express API로만 프록시합니다. 
 응답에는 CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`를 적용합니다. CSP의 `script-src`는 self-hosted bundle만 허용하며 `unsafe-inline`을 사용하지 않습니다. Google Fonts의 stylesheet와 font origin만 각각 `style-src`, `font-src`에 추가합니다. 외부 이미지·연결 허용은 현 기능의 HTTPS provider 통신을 위한 것이며, provider를 추가할 때는 필요한 origin만으로 더 좁혀야 합니다.
 
 Express CORS는 기본 `*` 응답 대신 `https://clock.seonology.com`과 명시된 로컬 개발 origin만 반영합니다. CORS는 인증 수단이 아니므로 라이브 ingress의 mTLS/OIDC middleware를 계속 필수로 유지합니다. 브라우저와 extension 사이의 tab activation 메시지는 `*` 대상 대신 현재 origin을 사용하고 content script도 `event.source`와 `event.origin`을 함께 검사합니다.
+
+## 네이티브 앱 인증
+
+API 핸들러는 인증을 직접 검사하지 않으며 인증은 Traefik이 강제합니다. 브라우저 요청은 쿠키 기반 Keycloak forward-auth를 거칩니다. `Authorization: Bearer` 헤더가 있는 `/api` 요청은 전용 라우트에서 ForwardAuth 미들웨어가 `GET /api/auth/mobile/verify`를 호출하고, 응답이 2xx일 때만 원 요청을 API로 전달합니다. ForwardAuth는 원 요청의 메서드와 관계없이 GET으로 호출하고 원 요청 정보를 `X-Forwarded-Method`, `X-Forwarded-Uri`로 보내지만, 통과 여부는 토큰만으로 정합니다. 다른 서비스가 ClusterIP로 직접 호출하는 경로는 이 엔드포인트를 거치지 않습니다.
+
+| 항목 | 조건 |
+| --- | --- |
+| 서명 | issuer JWKS의 RS256·RS384·RS512·PS256·PS384·PS512·ES256·ES384·ES512·EdDSA만 허용하며 `none`과 HS 계열은 거부 |
+| `iss`, `aud` | `iss`가 `MOBILE_OIDC_ISSUER`와 같고 `aud`에 `MOBILE_OIDC_AUDIENCE` 포함 |
+| `exp`, `nbf` | `exp` 필수, 시계 오차 30초까지 허용 |
+| `azp` | `MOBILE_OIDC_ALLOWED_CLIENTS` 목록에 있어야 함 |
+| 사용자 | `MOBILE_OIDC_ALLOWED_USERS`를 설정하면 `preferred_username`이 사용자 이름 항목과, 또는 `sub`가 `sub:` 항목과 일치해야 함 |
+| 토큰 종류 | Keycloak `typ` 클레임이 `Bearer`인 액세스 토큰만 허용하며 ID·갱신·DPoP 토큰은 거부 |
+
+두 목록 모두 쉼표로 구분합니다. 앞뒤 공백은 환경변수에서 읽은 목록 항목에서만 지우고, 토큰의 `azp`, `preferred_username`, `sub`는 받은 값 그대로 대소문자를 구분해 비교합니다. 문자열이 아닌 클레임 값은 일치하지 않는 것으로 봅니다. `MOBILE_OIDC_ALLOWED_USERS`에서 `sub:<값>` 항목은 `sub`와만, 접두어가 없거나 `user:<값>`으로 적은 항목은 `preferred_username`과만 비교하므로 사용자 이름 항목이 다른 사용자의 `sub`와 일치해 통과하는 일은 없습니다. 예: `seon,sub:5b0c3f0e-1d7a-4a43-9f1c-0e7d2c7f9a10`. `MOBILE_OIDC_ALLOWED_USERS`가 비어 있으면 허용 클라이언트의 모든 사용자를 받습니다. 목록에 없는 사용자도 다른 실패와 같은 HTTP `401`을 받습니다.
+
+토큰이 유효하면 HTTP `200`과 `X-Forwarded-User` 헤더를 반환합니다. 값은 `preferred_username`이고, 없거나 헤더에 쓸 수 없는 문자가 있으면 `sub`입니다. ForwardAuth의 `authResponseHeaders`에 `X-Forwarded-User`를 지정해야 클라이언트가 보낸 같은 이름의 헤더가 이 값으로 교체됩니다. 토큰이 없거나 유효하지 않으면 HTTP `401`과 `WWW-Authenticate: Bearer error="invalid_token"`를 반환하며, 응답 본문과 로그에 토큰과 거부 사유를 남기지 않습니다. issuer, audience, 허용 클라이언트 목록, JWKS 주소 중 하나라도 없거나 JWKS를 받지 못하면 HTTP `503`을 반환하고 요청을 통과시키지 않습니다.
+
+`MOBILE_OIDC_JWKS_URL`을 비워 두면 `MOBILE_OIDC_ISSUER` 뒤에 `/protocol/openid-connect/certs`를 붙인 주소를 사용합니다. 클러스터 안에서는 Keycloak 내부 Service 주소를 따로 지정할 수 있으며 `http:`와 `https:`만 받습니다. JWKS는 메모리에 10분 동안 보관하고, 모르는 `kid`가 오면 다시 받되 재조회 간격을 30초 이상으로 제한합니다. 조회 시간 제한은 5초, 응답 크기 상한은 64 KiB이며 리디렉션은 따르지 않습니다.
 
 ## 검증과 대응
 

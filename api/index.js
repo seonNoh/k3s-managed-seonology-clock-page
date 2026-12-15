@@ -15,6 +15,8 @@ const {
   normalizeExternalUrl,
   sanitizeBookmarkCollection,
 } = require('./security/external-url');
+const { createMobileTokenVerifier } = require('./security/mobile-token-verifier');
+const { setupMobileAuthRoutes } = require('./security/mobile-auth-routes');
 
 function createApp(dependencies = {}) {
 const app = express();
@@ -47,6 +49,15 @@ app.use(cors({
   maxAge: 600,
 }));
 app.use(express.json());
+
+// Bearer-token check for the native app. Traefik's ForwardAuth calls it; other
+// routes keep relying on the ingress for authentication.
+setupMobileAuthRoutes(app, {
+  verifier: dependencies.mobileTokenVerifier || createMobileTokenVerifier({
+    ...(runtimeConfig.mobileAuth || {}),
+    fetchImpl: dependencies.fetchImpl || global.fetch,
+  }),
+});
 
 const litellmClient = dependencies.litellmClient || createLiteLLMClient({
   ...runtimeConfig.litellm,

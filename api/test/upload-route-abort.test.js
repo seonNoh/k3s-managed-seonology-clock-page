@@ -60,8 +60,11 @@ async function listen(app) {
   return {
     origin: `http://127.0.0.1:${server.address().port}`,
     async close() {
+      const closed = once(server, 'close');
       server.close();
-      await once(server, 'close');
+      // A request left open by a failed test must not keep the server alive.
+      server.closeAllConnections();
+      await closed;
     },
   };
 }
@@ -110,6 +113,7 @@ function incompleteFileFirstRequest(origin, route, fieldName) {
     method: 'POST',
     headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
   });
+  const closed = new Promise(resolve => request.once('close', resolve));
   request.on('response', () => { receivedResponse = true; });
   request.on('error', error => { clientError = error; });
   request.write([
@@ -125,21 +129,47 @@ function incompleteFileFirstRequest(origin, route, fieldName) {
   ].join('\r\n'));
   return {
     request,
+    closed,
     get receivedResponse() { return receivedResponse; },
     get clientError() { return clientError; },
   };
 }
 
+// The spool directory appears before the payload is written, so wait for the
+// payload to hold the expected bytes instead of reading it once.
+async function waitForSpoolPayload(directory, expected) {
+  const deadline = Date.now() + 5000;
+  let entries = [];
+  let content = null;
+  while (Date.now() < deadline) {
+    entries = await readdir(directory).catch(() => []);
+    content = entries.includes('payload')
+      ? await readFile(path.join(directory, 'payload'), 'utf8').catch(() => null)
+      : null;
+    if (content === expected) break;
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  assert.deepEqual(entries, ['payload']);
+  assert.equal(content, expected);
+}
+
+async function abortRequest(client) {
+  client.request.destroy(new Error('fixture client abort'));
+  await client.closed;
+}
+
 async function abortAfterFileSpool(origin, route, fieldName) {
   const before = await uploadSpoolDirectories();
   const client = incompleteFileFirstRequest(origin, route, fieldName);
-  const spoolDirectory = await waitForNewSpool(before);
-  assert.deepEqual(await readdir(spoolDirectory), ['payload']);
-  assert.equal(await readFile(path.join(spoolDirectory, 'payload'), 'utf8'), 'spooled-before-abort');
-
-  const closed = new Promise(resolve => client.request.once('close', resolve));
-  client.request.destroy(new Error('fixture client abort'));
-  await closed;
+  let spoolDirectory;
+  try {
+    spoolDirectory = await waitForNewSpool(before);
+    await waitForSpoolPayload(spoolDirectory, 'spooled-before-abort');
+  } finally {
+    // Abort even when an assertion above fails; an open upload would keep the
+    // test server from closing and turn the failure into a hang.
+    await abortRequest(client);
+  }
   await waitForRemoval(spoolDirectory);
 
   assert.equal(client.receivedResponse, false);

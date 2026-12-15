@@ -53,6 +53,7 @@ Bookmark Sync는 `chrome-extension/`을 압축 해제된 확장으로 불러옵�
 | `GET /api/infra/{cluster,tailscale,nas}` | 인프라 상태 |
 | `/api/nas/*`, `/api/gdrive/*`, `/api/onedrive/*` | 파일 목록, 폴더 작업, 업로드와 다운로드 |
 | `GET /api/auth/{google,microsoft}` | OAuth 인증이며 콜백 경로 끝은 `/callback`입니다. |
+| `GET /api/auth/mobile/verify` | 네이티브 앱의 Bearer 토큰 검증이며 Traefik ForwardAuth가 호출합니다. |
 | `GET/POST /api/clipboard/images`, `GET/DELETE /api/clipboard/images/:id` | 클립보드 이미지 저장소 |
 | `GET /api/github/repos`, `GET /api/github/repos/stream`, `POST /api/github/repos/refresh` | 저장소 카탈로그, SSE와 새로고침 |
 | `GET /api/briefing/{latest,mails,events,stream}` | Worklog 브리핑과 SSE 알림 |

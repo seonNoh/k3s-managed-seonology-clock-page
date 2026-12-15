@@ -53,6 +53,7 @@ These tools use the following surfaces.
 | `GET /api/infra/{cluster,tailscale,nas}` | Infrastructure status |
 | `/api/nas/*`, `/api/gdrive/*`, `/api/onedrive/*` | File listing, folder operations, uploads and downloads |
 | `GET /api/auth/{google,microsoft}` | OAuth authorization; callbacks end in `/callback` |
+| `GET /api/auth/mobile/verify` | Bearer token check for the native app; called by Traefik ForwardAuth |
 | `GET/POST /api/clipboard/images`, `GET/DELETE /api/clipboard/images/:id` | Clipboard image storage |
 | `GET /api/github/repos`, `GET /api/github/repos/stream`, `POST /api/github/repos/refresh` | Repository catalog, SSE and refresh |
 | `GET /api/briefing/{latest,mails,events,stream}` | Worklog briefing and SSE notifications |

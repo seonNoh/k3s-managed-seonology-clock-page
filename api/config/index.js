@@ -9,8 +9,13 @@ function positiveInteger(value, fallback) {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+function keycloakJwksUrl(issuer) {
+  return issuer ? `${issuer.replace(/\/+$/, '')}/protocol/openid-connect/certs` : '';
+}
+
 function loadConfig(env = process.env) {
   const dataDirectory = env.BOOKMARKS_DIR || '/data';
+  const mobileIssuer = String(env.MOBILE_OIDC_ISSUER || '').trim();
   return {
     port: positiveInteger(env.PORT, 3001),
     dataDirectory,
@@ -39,6 +44,15 @@ function loadConfig(env = process.env) {
         'http://localhost:5173',
         'http://127.0.0.1:5173',
       ].join(',')),
+    },
+    // Native app bearer tokens. Without issuer, audience and allowed clients the
+    // verify route stays closed (503). Allowed users are optional.
+    mobileAuth: {
+      issuer: mobileIssuer,
+      audience: String(env.MOBILE_OIDC_AUDIENCE || '').trim(),
+      jwksUrl: String(env.MOBILE_OIDC_JWKS_URL || '').trim() || keycloakJwksUrl(mobileIssuer),
+      allowedClients: splitList(env.MOBILE_OIDC_ALLOWED_CLIENTS),
+      allowedUsers: splitList(env.MOBILE_OIDC_ALLOWED_USERS),
     },
     cloud: {
       tokenFile: path.join(dataDirectory, 'cloud-tokens.json'),

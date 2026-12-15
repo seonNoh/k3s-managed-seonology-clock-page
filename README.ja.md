@@ -53,6 +53,7 @@ Bookmark Syncは`chrome-extension/`からパッケージ化されていない拡
 | `GET /api/infra/{cluster,tailscale,nas}` | インフラの状態 |
 | `/api/nas/*`, `/api/gdrive/*`, `/api/onedrive/*` | ファイル一覧、フォルダー操作、アップロード、ダウンロード |
 | `GET /api/auth/{google,microsoft}` | OAuth認証です。コールバックは末尾に`/callback`が付きます。 |
+| `GET /api/auth/mobile/verify` | ネイティブアプリのBearerトークン検証です。Traefik ForwardAuthから呼び出されます。 |
 | `GET/POST /api/clipboard/images`, `GET/DELETE /api/clipboard/images/:id` | クリップボード画像の保存 |
 | `GET /api/github/repos`, `GET /api/github/repos/stream`, `POST /api/github/repos/refresh` | リポジトリ一覧、SSE、更新 |
 | `GET /api/briefing/{latest,mails,events,stream}` | WorklogブリーフィングとSSE通知 |
