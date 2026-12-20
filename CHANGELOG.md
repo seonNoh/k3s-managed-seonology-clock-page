@@ -1,3 +1,10 @@
+## [1.67.0] - 2026-12-20
+
+### Features
+
+- feat(chat): connect Google Gemini Free, Anthropic Claude, and OpenAI official API models with provider grouping and per-model token pricing
+- feat(api): verify native app bearer tokens for Traefik ForwardAuth (#2)
+
 ## [1.66.2] - 2026-12-15
 
 ### Bug Fixes

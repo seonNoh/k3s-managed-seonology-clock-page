@@ -21,7 +21,7 @@
 }
 
 .chat-panel {
-  width: 520px;
+  width: min(560px, 96vw);
   max-height: 80vh;
   background: rgba(30, 30, 35, 0.97);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -74,7 +74,10 @@
   outline: none;
   cursor: pointer;
   transition: var(--transition);
-  max-width: 180px;
+  min-width: 0;
+  width: 100%;
+  max-width: min(560px, calc(100vw - 216px));
+  text-overflow: ellipsis;
 }
 
 .chat-model-select:focus {
@@ -186,6 +189,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
+  flex: 0 1 auto;
 }
 
 .chat-info-btn {

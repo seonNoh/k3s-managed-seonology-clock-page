@@ -1,5 +1,3 @@
-const AGENT_PROVIDERS = new Set(['claude', 'codex', 'agy']);
-
 function publicError(error) {
   return {
     status: Number.isInteger(error?.status) ? error.status : 502,
@@ -11,21 +9,24 @@ function publicError(error) {
   };
 }
 
-function setupChatRoutes(app, { litellmClient, agentPlatformClient }) {
+function setupChatRoutes(app, { litellmClient }) {
   app.get('/api/chat/models', async (_req, res) => {
-    const [litellmResult, agentsResult] = await Promise.allSettled([
-      litellmClient.listModels(),
-      agentPlatformClient.listModels(),
-    ]);
-    const litellmModels = litellmResult.status === 'fulfilled' ? litellmResult.value : [];
-    const agentModels = agentsResult.status === 'fulfilled' ? agentsResult.value : [];
-    res.json({
-      models: [...litellmModels, ...agentModels],
-      providers: {
-        litellm: { status: litellmResult.status === 'fulfilled' ? 'ok' : 'unavailable' },
-        agents: { status: agentsResult.status === 'fulfilled' ? 'ok' : 'unavailable' },
-      },
-    });
+    try {
+      const models = await litellmClient.listModels();
+      res.json({
+        models,
+        providers: {
+          litellm: { status: 'ok' },
+        },
+      });
+    } catch {
+      res.json({
+        models: [],
+        providers: {
+          litellm: { status: 'unavailable' },
+        },
+      });
+    }
   });
 
   app.post('/api/chat/litellm', async (req, res) => {
@@ -37,22 +38,6 @@ function setupChatRoutes(app, { litellmClient, agentPlatformClient }) {
       res.status(response.status).json(response.body);
     }
   });
-
-  for (const provider of AGENT_PROVIDERS) {
-    app.post(`/api/chat/${provider}`, async (req, res) => {
-      try {
-        const result = await agentPlatformClient.runChat({
-          harness: provider,
-          model: req.body?.model,
-          messages: req.body?.messages,
-        });
-        res.json(result);
-      } catch (error) {
-        const response = publicError(error);
-        res.status(response.status).json(response.body);
-      }
-    });
-  }
 }
 
 module.exports = { setupChatRoutes };

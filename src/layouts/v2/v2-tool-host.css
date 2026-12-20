@@ -375,7 +375,7 @@
 
 /* src/components/ChatPanel.css */
 :root body .v2-root .v2-tool-host :is(.chat-title) { font-size: 0.92rem; letter-spacing: normal; }
-:root body .v2-root .v2-tool-host :is(.chat-model-select) { font-size: 0.86rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; }
+:root body .v2-root .v2-tool-host :is(.chat-model-select) { font-size: 0.86rem; font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; max-width: min(520px, calc(100vw - 216px)); }
 :root body .v2-root .v2-tool-host :is(.chat-history-heading) { font-size: 0.82rem; }
 :root body .v2-root .v2-tool-host :is(.chat-history-heading span:last-child, .chat-history-meta) { font-family: "JetBrains Mono", "Pretendard JP Variable", monospace !important; font-size: max(14px, 0.72rem); }
 :root body .v2-root .v2-tool-host :is(.chat-history-title) { font-size: 0.86rem; }

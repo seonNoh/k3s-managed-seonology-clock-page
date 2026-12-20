@@ -48,8 +48,7 @@ Bookmark Sync는 `chrome-extension/`을 압축 해제된 확장으로 불러옵�
 | `GET /health`, `GET /api/services` | 상태 응답과 Kubernetes 서비스 검색 |
 | `GET/PUT /api/bookmarks` | 북마크 전체 모음이며 분류·항목별 경로에서 추가·수정·삭제를 지원합니다. |
 | `/api/todos`, `/api/notes`, `/api/chat/history` | 할 일, 메모와 대화 이력 영구 저장 |
-| `GET /api/chat/models`, `POST /api/chat/litellm` | 모델 목록과 LiteLLM API 직접 채팅 |
-| `POST /api/chat/{provider}` | 지원하는 하네스 제공자의 Agent Platform 채팅 |
+| `GET /api/chat/models`, `POST /api/chat/litellm` | Google Gemini 무료·Anthropic Claude·OpenAI 정식 API 모델 목록(토큰 단가 포함)과 LiteLLM 채팅 |
 | `GET /api/infra/{cluster,tailscale,nas}` | 인프라 상태 |
 | `/api/nas/*`, `/api/gdrive/*`, `/api/onedrive/*` | 파일 목록, 폴더 작업, 업로드와 다운로드 |
 | `GET /api/auth/{google,microsoft}` | OAuth 인증이며 콜백 경로 끝은 `/callback`입니다. |

@@ -48,8 +48,7 @@ These tools use the following surfaces.
 | `GET /health`, `GET /api/services` | Health response and Kubernetes service discovery |
 | `GET/PUT /api/bookmarks` | Bookmark collection; category/item routes support add, edit and delete |
 | `/api/todos`, `/api/notes`, `/api/chat/history` | Persistent tasks, notes and conversation history |
-| `GET /api/chat/models`, `POST /api/chat/litellm` | Model list and direct LiteLLM API chat |
-| `POST /api/chat/{provider}` | Agent Platform chat for supported harness providers |
+| `GET /api/chat/models`, `POST /api/chat/litellm` | Official Google Gemini Free, Anthropic Claude, and OpenAI model catalog with token pricing and LiteLLM API chat |
 | `GET /api/infra/{cluster,tailscale,nas}` | Infrastructure status |
 | `/api/nas/*`, `/api/gdrive/*`, `/api/onedrive/*` | File listing, folder operations, uploads and downloads |
 | `GET /api/auth/{google,microsoft}` | OAuth authorization; callbacks end in `/callback` |

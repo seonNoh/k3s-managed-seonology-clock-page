@@ -26,7 +26,7 @@ function loadConfig(env = process.env) {
     litellm: {
       baseUrl: env.LITELLM_BASE_URL || 'http://litellm.agent-platform.svc.cluster.local:4000',
       apiKey: env.LITELLM_API_KEY || '',
-      timeoutMs: positiveInteger(env.LITELLM_TIMEOUT_MS, 60000),
+      timeoutMs: positiveInteger(env.LITELLM_TIMEOUT_MS, 120000),
       allowedModels: splitList(env.LITELLM_ALLOWED_MODELS),
     },
     agentPlatform: {

@@ -3,10 +3,13 @@ import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { renderSafeMarkdown } from '../utils/markdown';
 import {
+  formatModelOptionLabel,
+  formatModelPricingDetail,
   groupChatModels,
   modelSelectionKey,
   providerMetadata,
   resolveSavedModel,
+  vendorMetadata,
 } from '../features/chat/model-groups.js';
 import LoadingProgress from './LoadingProgress.jsx';
 import './ChatPanel.css';
@@ -243,6 +246,7 @@ function ChatPanel({ isOpen, onClose }) {
   const modelGroups = groupChatModels(availableModels);
 
   const currentModel = availableModels.find(m => modelSelectionKey(m) === selectedModelKey);
+  const currentVendor = vendorMetadata(currentModel);
   const currentProvider = providerMetadata(currentModel?.provider);
 
   return (
@@ -255,13 +259,17 @@ function ChatPanel({ isOpen, onClose }) {
             <div className="chat-model-wrapper">
               <select
                 className="chat-model-select"
+                aria-label="AI 모델 선택"
+                title={currentModel ? formatModelOptionLabel(currentModel) : 'AI 모델 선택'}
                 value={selectedModelKey}
                 onChange={(e) => setSelectedModelKey(e.target.value)}
               >
                 {modelGroups.map(group => (
-                  <optgroup key={group.provider} label={group.label}>
+                  <optgroup key={group.groupKey} label={group.label}>
                     {group.models.map(m => (
-                      <option key={modelSelectionKey(m)} value={modelSelectionKey(m)}>{m.name}</option>
+                      <option key={modelSelectionKey(m)} value={modelSelectionKey(m)}>
+                        {formatModelOptionLabel(m)}
+                      </option>
                     ))}
                   </optgroup>
                 ))}
@@ -337,8 +345,20 @@ function ChatPanel({ isOpen, onClose }) {
             </div>
             <div className="chat-model-info-row">
               <span className="chat-model-info-label">Provider</span>
-              <span className="chat-model-info-value">{currentProvider?.label || currentModel.provider}</span>
+              <span className="chat-model-info-value">
+                {currentVendor?.providerLabel || currentProvider?.label || currentModel.provider}
+              </span>
             </div>
+            <div className="chat-model-info-row">
+              <span className="chat-model-info-label">Pricing</span>
+              <span className="chat-model-info-value">{formatModelPricingDetail(currentModel)}</span>
+            </div>
+            {currentModel.mode === 'responses' && (
+              <div className="chat-model-info-row">
+                <span className="chat-model-info-label">API Mode</span>
+                <span className="chat-model-info-value">Responses API (LiteLLM 자동 변환)</span>
+              </div>
+            )}
             {currentModel.desc && (
               <div className="chat-model-info-row">
                 <span className="chat-model-info-label">Description</span>
@@ -349,12 +369,6 @@ function ChatPanel({ isOpen, onClose }) {
               <span className="chat-model-info-label">ID</span>
               <span className="chat-model-info-value chat-model-info-mono">{currentModel.id}</span>
             </div>
-            {currentModel.credential && (
-              <div className="chat-model-info-row">
-                <span className="chat-model-info-label">Credential</span>
-                <span className="chat-model-info-value">{currentModel.credential.status}</span>
-              </div>
-            )}
           </div>
         )}
 

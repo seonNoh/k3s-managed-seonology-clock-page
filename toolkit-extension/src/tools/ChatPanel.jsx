@@ -4,6 +4,34 @@ import './ChatPanel.css';
 
 const API_BASE = window.location.hostname === 'localhost' ? 'http://localhost:3001' : '';
 
+const VENDOR_GROUPS = [
+  {
+    id: 'google-free',
+    groupLabel: 'Google Gemini · 무료 API ($0 / 1M 토큰)',
+    providerLabel: 'Google Gemini (무료 API)',
+  },
+  {
+    id: 'anthropic',
+    groupLabel: 'Anthropic Claude · 정식 API (1M 토큰당)',
+    providerLabel: 'Anthropic Claude (정식 API)',
+  },
+  {
+    id: 'openai',
+    groupLabel: 'OpenAI · 정식 API (1M 토큰당)',
+    providerLabel: 'OpenAI (정식 API)',
+  },
+];
+
+function resolveVendorId(model) {
+  if (model?.vendor && VENDOR_GROUPS.some(v => v.id === model.vendor)) {
+    return model.vendor;
+  }
+  const id = String(model?.id || '').toLowerCase();
+  if (id.startsWith('gemini') || id.startsWith('gemma')) return 'google-free';
+  if (id.startsWith('claude')) return 'anthropic';
+  return 'openai';
+}
+
 const PRESETS = [
   { id: 'general', label: 'Chat', prompt: 'You are a helpful assistant. Respond concisely.' },
   {
@@ -28,12 +56,6 @@ const PRESETS = [
   },
 ];
 
-function formatNumber(n) {
-  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
-  if (n >= 1000) return (n / 1000).toFixed(0) + 'K';
-  return String(n);
-}
-
 function ChatPanel({ isOpen, onClose }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -43,7 +65,6 @@ function ChatPanel({ isOpen, onClose }) {
   const [activePreset, setActivePreset] = useState('general');
   const [copiedIdx, setCopiedIdx] = useState(null);
   const [conversationId, setConversationId] = useState(null);
-  const [rateLimit, setRateLimit] = useState(null);
   const [showModelInfo, setShowModelInfo] = useState(false);
 
   const messagesEndRef = useRef(null);
@@ -57,10 +78,11 @@ function ChatPanel({ isOpen, onClose }) {
       try {
         const res = await fetch(`${API_BASE}/api/chat/models`);
         const data = await res.json();
-        setAvailableModels(data.models || []);
-        if (data.models?.length > 0 && !selectedModel) {
-          setSelectedModel(data.models[0].id);
-        }
+        const models = Array.isArray(data.models) ? data.models : [];
+        setAvailableModels(models);
+        setSelectedModel(current => (
+          models.some(m => m.id === current) ? current : (models[0]?.id || '')
+        ));
       } catch (err) {
         console.error('Failed to fetch models:', err);
       }
@@ -127,13 +149,8 @@ function ChatPanel({ isOpen, onClose }) {
       const updatedMessages = [...newMessages, assistantMessage];
       setMessages(updatedMessages);
 
-      // Update rate limit info from GitHub responses
-      if (data.rateLimit) {
-        setRateLimit(data.rateLimit);
-      }
-
       // Save to history
-      saveHistory(updatedMessages);
+      saveHistory(updatedMessages, model);
     } catch (err) {
       setMessages([...newMessages, { role: 'assistant', content: `Error: ${err.message}` }]);
     } finally {
@@ -141,7 +158,7 @@ function ChatPanel({ isOpen, onClose }) {
     }
   };
 
-  const saveHistory = async (msgs) => {
+  const saveHistory = async (msgs, model) => {
     try {
       const firstUserMsg = msgs.find(m => m.role === 'user');
       const title = firstUserMsg?.content?.slice(0, 40) || 'New Chat';
@@ -151,7 +168,13 @@ function ChatPanel({ isOpen, onClose }) {
       await fetch(`${API_BASE}/api/chat/history`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, title, model: selectedModel, messages: msgs }),
+        body: JSON.stringify({
+          id,
+          title,
+          model: model?.id || selectedModel,
+          provider: model?.provider || 'litellm',
+          messages: msgs,
+        }),
       });
     } catch {
       // Silent fail for history save
@@ -178,20 +201,21 @@ function ChatPanel({ isOpen, onClose }) {
   const newChat = () => {
     setMessages([]);
     setConversationId(null);
-    setRateLimit(null);
     setInput('');
     if (textareaRef.current) textareaRef.current.focus();
   };
 
   if (!isOpen) return null;
 
-  const modelsByProvider = {};
-  availableModels.forEach(m => {
-    if (!modelsByProvider[m.provider]) modelsByProvider[m.provider] = [];
-    modelsByProvider[m.provider].push(m);
-  });
+  const groupedModels = VENDOR_GROUPS.map(group => ({
+    ...group,
+    models: availableModels.filter(m => resolveVendorId(m) === group.id),
+  })).filter(group => group.models.length > 0);
 
   const currentModel = availableModels.find(m => m.id === selectedModel);
+  const currentVendor = currentModel
+    ? VENDOR_GROUPS.find(v => v.id === resolveVendorId(currentModel))
+    : null;
 
   return (
     <div className="chat-overlay" onClick={onClose}>
@@ -203,13 +227,15 @@ function ChatPanel({ isOpen, onClose }) {
             <div className="chat-model-wrapper">
               <select
                 className="chat-model-select"
+                aria-label="AI 모델 선택"
+                title={currentModel ? (currentModel.optionLabel || currentModel.name) : 'AI 모델 선택'}
                 value={selectedModel}
-                onChange={(e) => { setSelectedModel(e.target.value); setRateLimit(null); }}
+                onChange={(e) => setSelectedModel(e.target.value)}
               >
-                {Object.entries(modelsByProvider).map(([provider, models]) => (
-                  <optgroup key={provider} label={provider === 'github' ? 'GitHub Models' : 'Google Gemini'}>
-                    {models.map(m => (
-                      <option key={m.id} value={m.id}>{m.name}</option>
+                {groupedModels.map(group => (
+                  <optgroup key={group.id} label={group.groupLabel}>
+                    {group.models.map(m => (
+                      <option key={m.id} value={m.id}>{m.optionLabel || m.name}</option>
                     ))}
                   </optgroup>
                 ))}
@@ -241,8 +267,14 @@ function ChatPanel({ isOpen, onClose }) {
             </div>
             <div className="chat-model-info-row">
               <span className="chat-model-info-label">Provider</span>
-              <span className="chat-model-info-value">{currentModel.provider === 'github' ? 'GitHub Models' : 'Google Gemini'}</span>
+              <span className="chat-model-info-value">{currentVendor?.providerLabel || currentModel.provider}</span>
             </div>
+            {currentModel.pricing?.detailLabel && (
+              <div className="chat-model-info-row">
+                <span className="chat-model-info-label">Pricing</span>
+                <span className="chat-model-info-value">{currentModel.pricing.detailLabel}</span>
+              </div>
+            )}
             {currentModel.desc && (
               <div className="chat-model-info-row">
                 <span className="chat-model-info-label">Description</span>
@@ -253,44 +285,6 @@ function ChatPanel({ isOpen, onClose }) {
               <span className="chat-model-info-label">ID</span>
               <span className="chat-model-info-value chat-model-info-mono">{currentModel.id}</span>
             </div>
-            {rateLimit && currentModel.provider === 'github' && (
-              <>
-                <div className="chat-model-info-divider" />
-                <div className="chat-model-info-row">
-                  <span className="chat-model-info-label">Requests</span>
-                  <span className="chat-model-info-value">
-                    {formatNumber(rateLimit.remainingRequests)} / {formatNumber(rateLimit.limitRequests)}
-                  </span>
-                </div>
-                <div className="chat-usage-bar">
-                  <div
-                    className="chat-usage-fill"
-                    style={{ width: `${(rateLimit.remainingRequests / rateLimit.limitRequests) * 100}%` }}
-                  />
-                </div>
-                <div className="chat-model-info-row">
-                  <span className="chat-model-info-label">Tokens</span>
-                  <span className="chat-model-info-value">
-                    {formatNumber(rateLimit.remainingTokens)} / {formatNumber(rateLimit.limitTokens)}
-                  </span>
-                </div>
-                <div className="chat-usage-bar">
-                  <div
-                    className="chat-usage-fill"
-                    style={{ width: `${(rateLimit.remainingTokens / rateLimit.limitTokens) * 100}%` }}
-                  />
-                </div>
-              </>
-            )}
-            {currentModel.provider === 'gemini' && (
-              <>
-                <div className="chat-model-info-divider" />
-                <div className="chat-model-info-row">
-                  <span className="chat-model-info-label">Quota</span>
-                  <span className="chat-model-info-value">15 RPM / 1,500 req/day (Flash)</span>
-                </div>
-              </>
-            )}
           </div>
         )}
 

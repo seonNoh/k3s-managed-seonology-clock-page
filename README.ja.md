@@ -48,8 +48,7 @@ Bookmark Syncは`chrome-extension/`からパッケージ化されていない拡
 | `GET /health`, `GET /api/services` | 状態応答とKubernetesサービスの検索 |
 | `GET/PUT /api/bookmarks` | ブックマーク全体です。分類・項目別のルートで追加・編集・削除を行います。 |
 | `/api/todos`, `/api/notes`, `/api/chat/history` | タスク、メモ、会話履歴の永続化 |
-| `GET /api/chat/models`, `POST /api/chat/litellm` | モデル一覧とLiteLLM API直接チャット |
-| `POST /api/chat/{provider}` | 対応ハーネスのAgent Platformチャット |
+| `GET /api/chat/models`, `POST /api/chat/litellm` | Google Gemini無料・Anthropic Claude・OpenAI公式APIモデル一覧（トークン単価付き）とLiteLLMチャット |
 | `GET /api/infra/{cluster,tailscale,nas}` | インフラの状態 |
 | `/api/nas/*`, `/api/gdrive/*`, `/api/onedrive/*` | ファイル一覧、フォルダー操作、アップロード、ダウンロード |
 | `GET /api/auth/{google,microsoft}` | OAuth認証です。コールバックは末尾に`/callback`が付きます。 |
