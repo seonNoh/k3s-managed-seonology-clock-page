@@ -1,3 +1,9 @@
+## [1.68.0] - 2026-12-22
+
+### Features
+
+- feat(brand): apply the P05 brand kit to the favicon, home screen icon, and menu bar logo
+
 ## [1.67.0] - 2026-12-20
 
 ### Features

@@ -768,18 +768,12 @@
   flex-shrink: 0;
 }
 
-.v2-root .s1-orb {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--ck-accent), var(--accent));
-  box-shadow: 0 0 14px var(--accent);
-  animation: s1OrbPulse 2.8s ease-in-out infinite;
-}
-
-@keyframes s1OrbPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.18); opacity: 0.82; }
+.v2-root .s1-brand-mark {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -6px 0;
 }
 
 .v2-root .s1-palette-dots {

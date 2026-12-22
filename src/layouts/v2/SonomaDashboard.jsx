@@ -136,7 +136,7 @@ function MenuBar({ surface, navigate, lang, weather, data, inert }) {
   return (
     <header id="s1-menubar" className="s1-glass s1-menubar" inert={inert}>
       <div className="s1-menu-group">
-        {pill('services', <><span className="s1-orb" /><strong>SEONOLOGY</strong></>)}
+        {pill('services', <><img className="s1-brand-mark" src="/mark.svg?v=20261222v3" alt="" width="32" height="32" /><strong>SEONOLOGY</strong></>)}
         {pill('bookmarks', <><Icon name="zap" /><span>{t.quickLinks} ({quickLinks?.length ?? '--'})</span></>)}
         {pill('weather', <>
           <Icon name={condition[weather.condition] ?? weather.condition ?? 'sun'} />
