@@ -1,3 +1,11 @@
+## [1.69.0] - 2026-12-30
+
+### Features
+
+- feat(embed): sync console HUD/macOS theme, spectrum, scale, and self-hosted Seonology HUD typefaces across all 30 embedded tools via URL parameters and live `postMessage` handshake
+- feat(embed): restyle Notes (full-height editor, system font, dark HUD surface) and all 29 other web tools without altering standalone board.seonology.com
+- feat(mermaid): dynamically apply active HUD/macOS palette and SVG text labels in embed mode
+
 ## [1.68.0] - 2026-12-22
 
 ### Features

@@ -1,21 +1,183 @@
 /*
  * Embed mode (?embed=1&tool=<id>): one tool fills the frame of the embedding window.
- * Tool components render as `<overlay><modal>…</modal></overlay>`; the rules below turn
- * that pair into an in-flow surface. Selectors start with :root[data-embed="tool"] and
- * the shell classes so they outrank styles/modal-system.css and the tools' own CSS.
+ * Tool components render as `<overlay><modal>...</modal></overlay>`; the rules below turn
+ * that pair into an in-flow console-matched surface. Every selector is scoped under
+ * :root[data-embed="tool"] so standalone board.seonology.com remains completely untouched.
  */
-:root[data-embed="tool"] {
+
+/* 1. macOS Light default (matches console-web/src/styles/tokens.css light) */
+html:root[data-embed="tool"] {
   --embed-bg: rgb(255, 255, 255);
-  --embed-text: #1f2328;
-  --embed-muted: #59636e;
+  --embed-surface: rgb(244, 245, 245);
+  --embed-panel: rgb(255, 255, 255);
+  --embed-field: rgb(255, 255, 255);
+  --embed-hover: rgba(0, 0, 0, 0.05);
+  --embed-active: rgba(0, 122, 255, 0.14);
+  --embed-border: rgba(0, 0, 0, 0.12);
+  --embed-border-strong: rgba(0, 0, 0, 0.24);
+  --embed-text: rgba(0, 0, 0, 0.85);
+  --embed-sub: rgba(0, 0, 0, 0.55);
+  --embed-muted: rgba(0, 0, 0, 0.45);
+  --embed-accent: rgb(0, 122, 255);
+  --embed-accent-deep: rgb(0, 100, 225);
+  --embed-accent-text: #ffffff;
+  --embed-accent-soft: rgba(0, 122, 255, 0.12);
+  --embed-danger: rgb(255, 56, 60);
+  --embed-warn: rgb(255, 141, 40);
+  --embed-ok: rgb(52, 199, 89);
+  --embed-radius: 8px;
+  --embed-radius-sm: 6px;
+  --embed-font-system: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --embed-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --embed-base-size: 16px;
   color-scheme: light;
+
+  /* Legacy custom property remapping (outranks :root[data-color-mode] in index.css & modal-system.css) */
+  --bg-primary: var(--embed-bg);
+  --bg-card: var(--embed-surface);
+  --text-primary: var(--embed-text);
+  --text-secondary: var(--embed-sub);
+  --text-muted: var(--embed-muted);
+  --accent-primary: var(--embed-accent);
+  --accent-secondary: var(--embed-accent-deep);
+  --border-color: var(--embed-border);
+  --tool-bg: var(--embed-bg);
+  --tool-surface: var(--embed-surface);
+  --tool-inner: var(--embed-field);
+  --tool-text: var(--embed-text);
+  --tool-muted: var(--embed-muted);
+  --tool-line: var(--embed-border);
+  --tool-line-strong: var(--embed-border-strong);
+  --tool-accent: var(--embed-accent);
+  --tool-danger: var(--embed-danger);
+  --split-bg: var(--embed-bg);
+  --split-surface: var(--embed-surface);
+  --split-raised: var(--embed-surface);
+  --split-panel: var(--embed-bg);
+  --split-text: var(--embed-text);
+  --split-muted: var(--embed-muted);
+  --split-line: var(--embed-border);
+  --split-line-strong: var(--embed-border-strong);
+  --split-accent: var(--embed-accent);
+  --radius-sm: var(--embed-radius-sm);
+  --radius-md: var(--embed-radius);
+  --radius-lg: var(--embed-radius);
 }
 
-:root[data-embed="tool"][data-color-mode="dark"] {
+/* 2. macOS Dark (matches console-web/src/styles/tokens.css dark) */
+html:root[data-embed="tool"][data-color-mode="dark"] {
   --embed-bg: rgb(30, 30, 30);
-  --embed-text: #f0f6fc;
-  --embed-muted: #939da8;
+  --embed-surface: rgb(40, 40, 40);
+  --embed-panel: rgba(255, 255, 255, 0.05);
+  --embed-field: rgb(24, 24, 26);
+  --embed-hover: rgba(255, 255, 255, 0.08);
+  --embed-active: rgba(0, 122, 255, 0.22);
+  --embed-border: rgba(255, 255, 255, 0.12);
+  --embed-border-strong: rgba(255, 255, 255, 0.22);
+  --embed-text: rgba(255, 255, 255, 0.88);
+  --embed-sub: rgba(255, 255, 255, 0.60);
+  --embed-muted: rgba(255, 255, 255, 0.42);
+  --embed-accent: rgb(0, 122, 255);
+  --embed-accent-deep: rgb(0, 89, 209);
+  --embed-accent-text: #ffffff;
+  --embed-accent-soft: rgba(0, 122, 255, 0.18);
+  --embed-danger: rgb(255, 66, 69);
+  --embed-warn: rgb(255, 146, 48);
+  --embed-ok: rgb(48, 209, 88);
   color-scheme: dark;
+}
+
+/* 3. HUD Cobalt / SKY default (matches console-web hud-tokens.css + hud-optics.css) */
+html:root[data-embed="tool"][data-ui-theme="hud"] {
+  --hud-abyss: #01040c;
+  --hud-navy: #041326;
+  --hud-panel: #0a213b;
+  --hud-border: #22415f;
+  --hud-steel: #496e90;
+  --hud-cobalt: #0f76ba;
+  --hud-ice: #86bde1;
+  --hud-mist: #d5e2ea;
+  --hud-cyan-deep: #0a213b;
+  --hud-cyan-wire: #496e90;
+  --hud-cyan: #86bde1;
+  --hud-text: #fafafa;
+  --hud-sub: #b4c2c8;
+  --hud-muted: #9e9e9e;
+  --hud-glow-soft: rgba(134, 189, 225, 0.24);
+
+  --embed-bg: var(--hud-navy);
+  --embed-surface: rgba(10, 33, 59, 0.54);
+  --embed-panel: linear-gradient(160deg, rgba(10, 33, 59, 0.48) 0%, rgba(1, 4, 12, 0.68) 100%);
+  --embed-field: rgba(1, 4, 12, 0.72);
+  --embed-hover: rgba(15, 118, 186, 0.24);
+  --embed-active: var(--hud-cyan-deep);
+  --embed-border: var(--hud-border);
+  --embed-border-strong: var(--hud-steel);
+  --embed-text: var(--hud-text);
+  --embed-sub: var(--hud-sub);
+  --embed-muted: var(--hud-muted);
+  --embed-accent: var(--hud-cyan);
+  --embed-accent-deep: var(--hud-cyan-deep);
+  --embed-accent-text: var(--hud-text);
+  --embed-accent-soft: rgba(15, 118, 186, 0.24);
+  --embed-danger: #f87171;
+  --embed-warn: var(--hud-ice);
+  --embed-ok: var(--hud-cyan);
+  --embed-radius: 2px;
+  --embed-radius-sm: 2px;
+  --embed-font-system: 'Seonology Sans', 'Seonology Hangul', 'Seonology Japanese', 'Seonology Kanji', system-ui, sans-serif;
+  --embed-font-mono: 'Seonology Mono', 'Seonology Hangul Mono', 'Seonology Japanese Mono', 'Seonology Kanji Mono', Menlo, monospace;
+  --embed-base-size: calc(16px * var(--ui-scale, 1));
+  color-scheme: dark;
+}
+
+/* 4. HUD Vector spectrum */
+html:root[data-embed="tool"][data-ui-theme="hud"][data-hud-spectrum="vector"] {
+  --hud-cyan: #00cfd1;
+  --hud-cyan-deep: #014044;
+  --hud-cyan-wire: #00696b;
+  --hud-glow-soft: rgba(0, 207, 209, 0.24);
+  --embed-accent-soft: rgba(0, 207, 209, 0.20);
+}
+
+/* 5. HUD Phosphor spectrum */
+html:root[data-embed="tool"][data-ui-theme="hud"][data-hud-spectrum="phosphor"] {
+  --hud-abyss: #010a04;
+  --hud-navy: #04190c;
+  --hud-panel: #082a14;
+  --hud-border: #17542a;
+  --hud-steel: #2e8a4a;
+  --hud-cobalt: #14a63a;
+  --hud-ice: #8cffaa;
+  --hud-mist: #dcffe4;
+  --hud-cyan-deep: #063817;
+  --hud-cyan-wire: #198c39;
+  --hud-cyan: #4dff6a;
+  --hud-glow-soft: rgba(77, 255, 106, 0.24);
+  --embed-surface: rgba(8, 42, 20, 0.56);
+  --embed-panel: linear-gradient(160deg, rgba(8, 42, 20, 0.50) 0%, rgba(1, 10, 4, 0.70) 100%);
+  --embed-field: rgba(1, 10, 4, 0.74);
+  --embed-hover: rgba(20, 166, 58, 0.24);
+  --embed-accent-soft: rgba(20, 166, 58, 0.24);
+}
+
+/* HUD reduced glass & reduced motion toggles */
+html:root[data-embed="tool"][data-ui-theme="hud"][data-hud-glass="off"] {
+  --embed-surface: var(--hud-panel);
+  --embed-panel: var(--hud-panel);
+  --embed-field: var(--hud-abyss);
+}
+
+:root[data-embed="tool"][data-hud-motion="off"] *,
+:root[data-embed="tool"][data-hud-motion="off"] *::before,
+:root[data-embed="tool"][data-hud-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Root typography scale (beats index.css 18px and 719px media query 17px) */
+html[data-embed="tool"] {
+  font-size: var(--embed-base-size);
 }
 
 :root[data-embed="tool"],
@@ -26,6 +188,17 @@
   overflow: hidden;
   background: var(--embed-bg);
   color: var(--embed-text);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] ::selection {
+  background: var(--embed-accent);
+  color: var(--embed-accent-text);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] ::selection {
+  background: var(--hud-cyan);
+  color: var(--hud-abyss);
 }
 
 .embed-shell {
@@ -38,6 +211,7 @@
   padding: 16px;
   background: var(--embed-bg);
   color: var(--embed-text);
+  font-family: var(--embed-font-system);
 }
 
 .embed-tool-host {
@@ -56,7 +230,10 @@
 .embed-tool-missing {
   margin: 0;
   color: var(--embed-muted);
-  font: 500 0.82rem/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-family: var(--embed-font-system);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 /* Overlay: no backdrop, no fixed positioning, no viewport padding. */
@@ -78,8 +255,41 @@
   animation: none !important;
 }
 
-/* Modal: fill the frame and blend into the window background. Scrolling stays inside the tool. */
+/*
+ * Modal / Panel / Container: fill the frame, remap legacy variables re-declared by
+ * modal-system.css, and neutralize modal-system.css + mobile index.css overrides.
+ */
 :root[data-embed="tool"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) {
+  --bg-primary: var(--embed-bg);
+  --bg-card: var(--embed-surface);
+  --text-primary: var(--embed-text);
+  --text-secondary: var(--embed-sub);
+  --text-muted: var(--embed-muted);
+  --accent-primary: var(--embed-accent);
+  --accent-secondary: var(--embed-accent-deep);
+  --border-color: var(--embed-border);
+  --tool-bg: var(--embed-bg);
+  --tool-surface: var(--embed-surface);
+  --tool-inner: var(--embed-field);
+  --tool-text: var(--embed-text);
+  --tool-muted: var(--embed-muted);
+  --tool-line: var(--embed-border);
+  --tool-line-strong: var(--embed-border-strong);
+  --tool-accent: var(--embed-accent);
+  --tool-danger: var(--embed-danger);
+  --split-bg: var(--embed-bg);
+  --split-surface: var(--embed-surface);
+  --split-raised: var(--embed-surface);
+  --split-panel: var(--embed-bg);
+  --split-text: var(--embed-text);
+  --split-muted: var(--embed-muted);
+  --split-line: var(--embed-border);
+  --split-line-strong: var(--embed-border-strong);
+  --split-accent: var(--embed-accent);
+  --radius-sm: var(--embed-radius-sm);
+  --radius-md: var(--embed-radius);
+  --radius-lg: var(--embed-radius);
+
   flex: 1 1 auto;
   width: 100% !important;
   max-width: none !important;
@@ -92,10 +302,112 @@
   border: 0 !important;
   border-radius: 0 !important;
   background: var(--embed-bg) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   box-shadow: none !important;
-  color: var(--embed-text);
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 1rem !important;
+  color-scheme: inherit;
   animation: none !important;
   transform: none !important;
+}
+
+/* Neutralize index.css mobile opaque dark background rule in embed mode */
+@media (max-width: 768px) {
+  :root[data-embed="tool"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) {
+    background: var(--embed-bg) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Header bar inside embedded tool */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) > :is([class$="-header"]:first-child) {
+  background: var(--embed-surface) !important;
+  border-bottom: 1px solid var(--embed-border) !important;
+  color: var(--embed-text) !important;
+}
+
+/* Headings */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) :is(h1, h2, [class$="-header-title"], .notes-title, .chat-title) {
+  font-family: var(--embed-font-system) !important;
+  font-size: 1.05rem !important;
+  line-height: 1.3;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) :is(h1, h2, [class$="-header-title"], .notes-title, .chat-title) {
+  letter-spacing: 0.03em;
+}
+
+/* Form controls (beats modal-system.css forced max(1rem, 18px) and JetBrains Mono) */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) :is(button, input, select, textarea) {
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.92rem !important;
+  border-radius: var(--embed-radius-sm) !important;
+}
+
+/* Labels & hints (beats modal-system.css forced max(.88rem, 16px)) */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) :is(small, [class$="-label"], [class$="-hint"], [class$="-status"], [class$="-server"]) {
+  font-size: 0.85rem !important;
+}
+
+/* Monospace code & editor elements */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) :is(pre, code, kbd, samp, .mono) {
+  font-family: var(--embed-font-mono) !important;
+}
+
+/* Focus ring */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--embed-accent) !important;
+  outline-offset: 1px;
+}
+
+/* Native select options match active theme */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host select option,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host select optgroup {
+  background: var(--embed-bg);
+  color: var(--embed-text);
+}
+
+/* Scrollbars */
+:root[data-embed="tool"],
+:root[data-embed="tool"] * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--embed-border-strong) transparent;
+}
+
+:root[data-embed="tool"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+:root[data-embed="tool"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:root[data-embed="tool"] ::-webkit-scrollbar-thumb {
+  background: var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"],
+:root[data-embed="tool"][data-ui-theme="hud"] * {
+  scrollbar-color: var(--hud-cobalt) var(--hud-abyss);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] ::-webkit-scrollbar-track {
+  background: var(--hud-abyss);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] ::-webkit-scrollbar-thumb {
+  background: var(--hud-cobalt);
+  border-radius: 0;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--hud-cyan);
 }
 
 /* The embedding window provides the close control. */

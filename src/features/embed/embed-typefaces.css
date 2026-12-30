@@ -1,0 +1,99 @@
+/*
+ * Seonology HUD typefaces compiled for embedded tools.
+ * Latin families use distinct names ('Seonology Sans', 'Seonology Mono') so they
+ * never collide with Google Fonts' 'JetBrains Mono' loaded by the standalone dashboard.
+ */
+
+@font-face {
+  font-family: 'Seonology Sans';
+  src: url('/fonts/seonology/schibsted-grotesk-seonology.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-feature-settings: 'ss20' 1, 'liga' 0;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Seonology Mono';
+  src: url('/fonts/seonology/jetbrains-mono-seonology.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-feature-settings: 'ss20' 1;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Seonology Hangul';
+  src: url('/fonts/seonology/seonology-hangul.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1100-1112, U+1161-1175, U+11A8-11C2, U+3131-3163, U+AC00-D7A3;
+}
+
+@font-face {
+  font-family: 'Seonology Hangul Mono';
+  src: url('/fonts/seonology/seonology-hangul.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-feature-settings: 'MONO' 1;
+  font-display: swap;
+  unicode-range: U+1100-1112, U+1161-1175, U+11A8-11C2, U+3131-3163, U+AC00-D7A3;
+}
+
+@font-face {
+  font-family: 'Seonology Japanese';
+  src: url('/fonts/seonology/seonology-japanese.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+3000-3029, U+3030-30FF, U+31F0-31FF, U+3400-9FFF, U+F900-FAFF, U+FF01-FF9F, U+FFE0-FFEE, U+20000-323AF;
+}
+
+@font-face {
+  font-family: 'Seonology Japanese Mono';
+  src: url('/fonts/seonology/seonology-japanese.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-feature-settings: 'MONO' 1;
+  font-display: swap;
+  unicode-range: U+3000-3029, U+3030-30FF, U+31F0-31FF, U+3400-9FFF, U+F900-FAFF, U+FF01-FF9F, U+FFE0-FFEE, U+20000-323AF;
+}
+
+@font-face {
+  font-family: 'Seonology Kanji';
+  src: url('/fonts/seonology/seonology-kanji-a.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+3400-71FF;
+}
+
+@font-face {
+  font-family: 'Seonology Kanji';
+  src: url('/fonts/seonology/seonology-kanji-b.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+7200-9FFF, U+F900-FAFF, U+20000-323AF;
+}
+
+@font-face {
+  font-family: 'Seonology Kanji Mono';
+  src: url('/fonts/seonology/seonology-kanji-a.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-feature-settings: 'MONO' 1;
+  font-display: swap;
+  unicode-range: U+3400-71FF;
+}
+
+@font-face {
+  font-family: 'Seonology Kanji Mono';
+  src: url('/fonts/seonology/seonology-kanji-b.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-feature-settings: 'MONO' 1;
+  font-display: swap;
+  unicode-range: U+7200-9FFF, U+F900-FAFF, U+20000-323AF;
+}

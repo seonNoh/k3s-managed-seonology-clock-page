@@ -88,11 +88,149 @@ export function createLatestRenderGuard() {
   };
 }
 
+function resolveMermaidConfig() {
+  const dataset = typeof document !== 'undefined' && document.documentElement
+    ? document.documentElement.dataset
+    : {};
+
+  if (dataset.embed !== 'tool') {
+    return MERMAID_CONFIG;
+  }
+
+  if (dataset.uiTheme === 'hud') {
+    const hudFont = "'Seonology Sans', 'Seonology Hangul', system-ui, sans-serif";
+    if (dataset.hudSpectrum === 'phosphor') {
+      return {
+        startOnLoad: false,
+        theme: 'base',
+        htmlLabels: false,
+        themeVariables: {
+          darkMode: true,
+          background: '#04190c',
+          primaryColor: '#063817',
+          primaryTextColor: '#fafafa',
+          primaryBorderColor: '#4dff6a',
+          lineColor: '#8cffaa',
+          secondaryColor: '#082a14',
+          tertiaryColor: '#010a04',
+          nodeBorder: '#4dff6a',
+          mainBkg: '#063817',
+          clusterBkg: '#082a14',
+          clusterBorder: '#198c39',
+          edgeLabelBackground: '#04190c',
+          textColor: '#fafafa',
+          fontFamily: hudFont,
+        },
+        flowchart: { curve: 'basis', htmlLabels: false },
+        securityLevel: 'strict',
+      };
+    }
+
+    if (dataset.hudSpectrum === 'vector') {
+      return {
+        startOnLoad: false,
+        theme: 'base',
+        htmlLabels: false,
+        themeVariables: {
+          darkMode: true,
+          background: '#041326',
+          primaryColor: '#014044',
+          primaryTextColor: '#fafafa',
+          primaryBorderColor: '#00cfd1',
+          lineColor: '#86bde1',
+          secondaryColor: '#0a213b',
+          tertiaryColor: '#01040c',
+          nodeBorder: '#00cfd1',
+          mainBkg: '#014044',
+          clusterBkg: '#0a213b',
+          clusterBorder: '#00696b',
+          edgeLabelBackground: '#041326',
+          textColor: '#fafafa',
+          fontFamily: hudFont,
+        },
+        flowchart: { curve: 'basis', htmlLabels: false },
+        securityLevel: 'strict',
+      };
+    }
+
+    return {
+      startOnLoad: false,
+      theme: 'base',
+      htmlLabels: false,
+      themeVariables: {
+        darkMode: true,
+        background: '#041326',
+        primaryColor: '#0a213b',
+        primaryTextColor: '#fafafa',
+        primaryBorderColor: '#86bde1',
+        lineColor: '#86bde1',
+        secondaryColor: '#0f76ba',
+        tertiaryColor: '#01040c',
+        nodeBorder: '#86bde1',
+        mainBkg: '#0a213b',
+        clusterBkg: '#041326',
+        clusterBorder: '#496e90',
+        edgeLabelBackground: '#041326',
+        textColor: '#fafafa',
+        fontFamily: hudFont,
+      },
+      flowchart: { curve: 'basis', htmlLabels: false },
+      securityLevel: 'strict',
+    };
+  }
+
+  if (dataset.colorMode === 'light') {
+    return {
+      startOnLoad: false,
+      theme: 'base',
+      htmlLabels: false,
+      themeVariables: {
+        darkMode: false,
+        background: '#ffffff',
+        primaryColor: '#e8f0fe',
+        primaryTextColor: '#1f2328',
+        primaryBorderColor: '#007aff',
+        lineColor: '#59636e',
+        secondaryColor: '#f6f8fa',
+        tertiaryColor: '#eef2f6',
+        nodeBorder: '#007aff',
+        mainBkg: '#e8f0fe',
+        edgeLabelBackground: '#ffffff',
+        textColor: '#1f2328',
+      },
+      flowchart: { curve: 'basis', htmlLabels: false },
+      securityLevel: 'strict',
+    };
+  }
+
+  return {
+    startOnLoad: false,
+    theme: 'base',
+    htmlLabels: false,
+    themeVariables: {
+      darkMode: true,
+      background: '#1e1e1e',
+      primaryColor: '#2c2c2e',
+      primaryTextColor: '#f0f6fc',
+      primaryBorderColor: '#007aff',
+      lineColor: '#8e8e93',
+      secondaryColor: '#252528',
+      tertiaryColor: '#161618',
+      nodeBorder: '#007aff',
+      mainBkg: '#2c2c2e',
+      edgeLabelBackground: '#1e1e1e',
+      textColor: '#f0f6fc',
+    },
+    flowchart: { curve: 'basis', htmlLabels: false },
+    securityLevel: 'strict',
+  };
+}
+
 function loadMermaid() {
   if (!mermaidPromise) {
     mermaidPromise = import('mermaid')
       .then(({ default: mermaid }) => {
-        mermaid.initialize(MERMAID_CONFIG);
+        mermaid.initialize(resolveMermaidConfig());
         return mermaid;
       })
       .catch((error) => {
@@ -117,6 +255,7 @@ function MermaidEditor({ isOpen, onClose }) {
     try {
       const mermaid = await loadMermaid();
       if (!renderGuard.current.isCurrent(request)) return;
+      mermaid.initialize(resolveMermaidConfig());
       const id = `mermaid-preview-${request}`;
       const { svg } = await mermaid.render(id, src.trim());
       if (renderGuard.current.isCurrent(request) && previewRef.current) {
@@ -134,6 +273,24 @@ function MermaidEditor({ isOpen, onClose }) {
     const request = renderGuard.current.next();
     const timer = setTimeout(() => renderDiagram(code, request), 400);
     return () => clearTimeout(timer);
+  }, [code, isOpen, renderDiagram]);
+
+  useEffect(() => {
+    if (!isOpen || typeof MutationObserver === 'undefined') return undefined;
+    const root = document.documentElement;
+    if (!root) return undefined;
+
+    const observer = new MutationObserver(() => {
+      const request = renderGuard.current.next();
+      renderDiagram(code, request);
+    });
+
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ['data-ui-theme', 'data-color-mode', 'data-hud-spectrum'],
+    });
+
+    return () => observer.disconnect();
   }, [code, isOpen, renderDiagram]);
 
   const handleCopy = async (text, key) => {

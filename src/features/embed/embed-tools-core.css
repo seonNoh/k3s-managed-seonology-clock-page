@@ -1,0 +1,3813 @@
+/*
+ * Embedded Core & Productivity Tools Theme Layer
+ * Covers 16 tools rendered inside clock.seonology.com/?embed=1&tool=<id>:
+ *   1. NotesPanel       (notes)
+ *   2. ChatPanel        (chat)
+ *   3. MarkdownPreview  (markdown)
+ *   4. UnitConverter    (unit)
+ *   5. Base64Tool       (base64)
+ *   6. JsonFormatter    (json)
+ *   7. IpLookup         (ip)
+ *   8. PasswordGenerator(password)
+ *   9. ColorPicker      (color)
+ *  10. CronEditor       (cron)
+ *  11. RegexTester      (regex)
+ *  12. EpochConverter   (epoch)
+ *  13. TextCounter      (textcounter)
+ *  14. SpeedTest        (speedtest)
+ *  15. NasBrowser       (nas, gdrive, onedrive)
+ *  16. Clipboard        (clipboard)
+ *
+ * Strictly scoped under :root[data-embed="tool"] so standalone clock views are untouched.
+ * High-specificity selectors outrank both component stylesheets and styles/modal-system.css.
+ */
+
+/* ==========================================================================
+   Shared Scrollbar & Focus Polish Across Core Embed Tools
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .notes-textarea,
+  .notes-list,
+  .chat-messages,
+  .chat-history,
+  .md-textarea,
+  .md-preview-content,
+  .uc-sidebar,
+  .uc-main,
+  .b64-textarea,
+  .jf-textarea,
+  .jf-output-wrap,
+  .jf-search-results,
+  .ip-result-area,
+  .ip-history-list,
+  .pwgen-main,
+  .pwgen-password-box,
+  .pwgen-history-list,
+  .cpick-picker-col,
+  .cpick-values-col,
+  .cron-main,
+  .cron-expr-list,
+  .rx-textarea,
+  .rx-results,
+  .ep-body,
+  .tc-textarea,
+  .tc-stats-pane,
+  .speed-body,
+  .nb-body,
+  .clip-grid,
+  .clip-add
+) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--embed-border-strong) transparent;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .notes-textarea,
+  .notes-list,
+  .chat-messages,
+  .chat-history,
+  .uc-sidebar,
+  .uc-main,
+  .ip-result-area,
+  .ip-history-list,
+  .pwgen-main,
+  .pwgen-password-box,
+  .pwgen-history-list,
+  .cpick-picker-col,
+  .cpick-values-col,
+  .cron-main,
+  .cron-expr-list
+)::-webkit-scrollbar-thumb {
+  background: var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  button,
+  input,
+  select,
+  textarea
+):focus-visible {
+  outline: 2px solid var(--embed-accent) !important;
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   1. NotesPanel (notes)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--embed-bg) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+  flex-shrink: 0;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-action-btn,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.82rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-action-btn:hover,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-nav-btn:hover:not(:disabled) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-action-btn.active {
+  border-color: var(--embed-border-strong) !important;
+  background: var(--embed-active) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-nav-btn:disabled {
+  color: var(--embed-muted);
+  opacity: 0.35;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-nav-counter {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-search {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-search-input {
+  width: 100%;
+  padding: 7px 11px;
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.86rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-search-input:focus {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-field) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-search-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-editor {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-meta {
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-meta-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.82rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-meta-time {
+  color: var(--embed-muted);
+  opacity: 0.9;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-textarea {
+  flex: 1 1 auto !important;
+  width: 100%;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: auto !important;
+  padding: 16px 20px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 1rem !important;
+  line-height: 1.7 !important;
+  resize: none;
+  overflow-y: auto;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-textarea:focus-visible {
+  outline: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-textarea::placeholder {
+  color: var(--embed-muted);
+  opacity: 0.7;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-saving {
+  right: 84px;
+  bottom: 20px;
+  color: var(--embed-muted);
+  opacity: 0.85;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-editor > button {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  z-index: 2;
+  padding: 6px 14px !important;
+  border: 1px solid var(--embed-accent) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-accent-deep) !important;
+  color: var(--embed-accent-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-editor > button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-editor > button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-list-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--embed-border);
+  border-left: 2px solid transparent;
+  background: transparent;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-list-item:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-list-item.active {
+  background: var(--embed-active);
+  border-left: 2px solid var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-list-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.9rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-list-preview {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.82rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-list-date {
+  color: var(--embed-muted);
+  opacity: 0.9;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-list-date-full {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-delete-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-muted);
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-delete-btn:hover {
+  background: color-mix(in srgb, var(--embed-danger) 16%, transparent) !important;
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .notes-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+}
+
+/* ==========================================================================
+   2. ChatPanel (chat)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--embed-bg) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-model-select {
+  padding: 5px 8px;
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-model-select:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-model-select option,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-model-select optgroup {
+  background: var(--embed-panel);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-action-btn,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-info-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.82rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-action-btn:hover,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-info-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-action-btn.active,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-info-btn.active {
+  background: var(--embed-active) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-history {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-history-heading {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-history-heading span:last-child,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-history-meta {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-history-item {
+  border: 1px solid transparent !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.84rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-history-item:hover {
+  border-color: var(--embed-border) !important;
+  background: var(--embed-hover) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-history-item.active {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-active) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-history-empty {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-history-error {
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-model-info {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-model-info-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-model-info-value {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-model-info-mono {
+  font-size: 0.74rem !important;
+  opacity: 0.75;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-model-info-divider,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-usage-bar {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-usage-fill {
+  background: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-presets {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-preset-chip,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-ext-link {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-preset-chip:hover,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-ext-link:hover {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-preset-chip.active {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-preset-divider {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-messages {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-empty,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-empty-hint {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.86rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-empty-hint {
+  font-size: 0.76rem !important;
+  opacity: 0.8;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-msg.user .chat-msg-content {
+  border-radius: var(--embed-radius);
+  background: var(--embed-accent-deep);
+  color: var(--embed-accent-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.9rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-msg.assistant .chat-msg-content {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.9rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-copy-btn {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-surface) !important;
+  color: var(--embed-muted);
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-copy-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-copy-btn.copied {
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-typing {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-typing span {
+  background: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-input-area {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.9rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-input:focus {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-field) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-send-btn {
+  border: 1px solid var(--embed-accent) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-accent-deep) !important;
+  color: var(--embed-accent-text) !important;
+  font-size: 0.85rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-send-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .chat-no-models {
+  color: var(--embed-muted);
+}
+
+/* Chat Markdown Body */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body h1 {
+  font-size: 1.15rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body h2 {
+  font-size: 1.02rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body strong {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body a {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body blockquote {
+  border-left: 3px solid var(--embed-accent);
+  border-radius: 0 var(--embed-radius-sm) var(--embed-radius-sm) 0;
+  background: var(--embed-accent-soft);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body hr {
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body .code-block {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body .code-block .code-lang {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body .code-block pre {
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body .code-block code {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body .inline-code {
+  border: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body th,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body td {
+  border: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body th {
+  background: var(--embed-surface);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .markdown-body td {
+  color: var(--embed-sub);
+}
+
+/* ==========================================================================
+   3. MarkdownPreview (markdown)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-action-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.82rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-action-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-view-toggle {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-view-toggle-btn {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-view-toggle-btn:first-child {
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-view-toggle-btn.active {
+  background: var(--embed-active) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-view-toggle-btn:hover:not(.active) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-action-separator {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-toolbar {
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-toolbar-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-toolbar-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-pane-label {
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-divider {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-textarea {
+  border-radius: 0 !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.9rem !important;
+  line-height: 1.7;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-textarea:focus-visible {
+  outline: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-preview-content {
+  background: var(--embed-bg);
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.94rem;
+  line-height: 1.75;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered h1 {
+  font-size: 1.65rem !important;
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered h2 {
+  font-size: 1.35rem !important;
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered h3 {
+  font-size: 1.12rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered strong {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered em {
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered a {
+  color: var(--embed-accent);
+  border-bottom: 1px solid color-mix(in srgb, var(--embed-accent) 42%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered a:hover {
+  border-bottom-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered blockquote {
+  border-left: 3px solid var(--embed-accent);
+  border-radius: 0 var(--embed-radius-sm) var(--embed-radius-sm) 0;
+  background: var(--embed-accent-soft);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered hr {
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered code.inline-code {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered .code-block {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered .code-block .code-lang {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.7rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered .code-block code {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.86rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered .table-wrapper {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered th {
+  border-bottom: 1px solid var(--embed-border-strong);
+  background: var(--embed-surface);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-rendered td {
+  border-bottom: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .md-statusbar {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+/* ==========================================================================
+   4. UnitConverter (unit)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-header-count {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-sidebar {
+  border-right: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-cat-btn {
+  border: 1px solid transparent !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.82rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-cat-btn:hover {
+  background: var(--embed-hover) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-cat-btn.active {
+  border-color: var(--embed-border-strong) !important;
+  background: var(--embed-active) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-cat-icon {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-cat-btn.active .uc-cat-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-cat-btn:hover .uc-cat-icon {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-cat-name {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-cat-btn.active .uc-cat-name,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-cat-btn:hover .uc-cat-name {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-field-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-select {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background-color: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .uc-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2359636e' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-select:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-select option {
+  background: var(--embed-panel);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 1.35rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-input:focus {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-field) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-swap-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: 50% !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub);
+  font-size: 0.88rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-swap-btn:hover {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-formula {
+  border: 1px solid color-mix(in srgb, var(--embed-accent) 28%, transparent);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.88rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-ref-title {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-ref-table {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-ref-header {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-ref-row {
+  border-bottom: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.84rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .uc-ref-row:hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+/* ==========================================================================
+   5. Base64Tool (base64)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-toolbar {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-mode-toggle {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-mode-btn {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-mode-btn:first-child {
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-mode-btn.active {
+  background: var(--embed-active) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-mode-btn:hover:not(.active) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-tool-btn {
+  border: 1px solid transparent !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-tool-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-file-info {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-accent-soft);
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-file-meta {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-pane-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-char-count {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-textarea {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.88rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-textarea:focus-visible {
+  outline: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-output {
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-swap-col {
+  border-right: 1px solid var(--embed-border);
+  border-left: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-swap-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: 50% !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub);
+  font-size: 0.84rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-swap-btn:hover {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-copy-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-copy-btn:hover:not(:disabled) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-copy-btn.copied {
+  border-color: var(--embed-ok) !important;
+  background: color-mix(in srgb, var(--embed-ok) 14%, transparent) !important;
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-error {
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .b64-stats {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+/* ==========================================================================
+   6. JsonFormatter (json)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-header-badge {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-toolbar {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-toolbar-sep {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-indent-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-indent-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-indent-btn.active {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-active) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-indent-btn:hover:not(.active) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-tool-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-tool-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-error {
+  border-bottom: 1px solid color-mix(in srgb, var(--embed-danger) 28%, transparent);
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-error-text {
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-error-text span {
+  color: var(--embed-danger);
+  opacity: 0.9;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-error-pos {
+  color: var(--embed-danger) !important;
+  opacity: 0.75;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-divider {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-pane-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-char-count {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-textarea {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.86rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-textarea:focus-visible {
+  outline: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-line-nums {
+  border-right: 1px solid var(--embed-border);
+  color: var(--embed-muted);
+  opacity: 0.65;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-output-code {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.86rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-output-placeholder {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.86rem;
+}
+
+/* JSON Syntax Colors: Dark & HUD */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-key {
+  color: var(--embed-accent);
+}
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-string {
+  color: #86efac;
+}
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-number {
+  color: #fcd34d;
+}
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-boolean {
+  color: #c4b5fd;
+}
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-null {
+  color: var(--embed-danger);
+}
+
+/* JSON Syntax Colors: Light Mode (high contrast on white) */
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .jf-key {
+  color: #0550ae;
+}
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .jf-string {
+  color: #116329;
+}
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .jf-number {
+  color: #953800;
+}
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .jf-boolean {
+  color: #6639ba;
+}
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .jf-null {
+  color: #cf222e;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-box {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-field);
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-box:focus-within {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-input {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-input:focus-visible {
+  outline: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-count {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-results {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-item {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-item:hover,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-item.active {
+  background: var(--embed-active);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-search-more {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-copy-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-copy-btn:hover:not(:disabled) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-copy-btn.copied {
+  border-color: var(--embed-ok) !important;
+  background: color-mix(in srgb, var(--embed-ok) 14%, transparent) !important;
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-stats {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+/* ==========================================================================
+   7. IpLookup (ip) — full override of legacy hardcoded rgba colors
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-header-badge {
+  border: 1px solid color-mix(in srgb, var(--embed-accent) 28%, transparent);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search-box {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-field);
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search-box:focus-within {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search-input {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.86rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search-input:focus-visible {
+  outline: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search-clear {
+  background: transparent !important;
+  color: var(--embed-muted);
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search-clear:hover {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search-btn {
+  border: 1px solid var(--embed-accent) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-accent-deep) !important;
+  color: var(--embed-accent-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-search-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-my-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-my-btn:hover:not(:disabled) {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-hover) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-error {
+  border: 1px solid color-mix(in srgb, var(--embed-danger) 28%, transparent);
+  border-radius: var(--embed-radius-sm);
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-loading,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.84rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-spinner {
+  border-color: var(--embed-border-strong);
+  border-top-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-map-link {
+  border: 1px solid color-mix(in srgb, var(--embed-ok) 32%, transparent);
+  border-radius: var(--embed-radius-sm);
+  background: color-mix(in srgb, var(--embed-ok) 10%, transparent);
+  color: var(--embed-ok);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-map-link:hover {
+  background: color-mix(in srgb, var(--embed-ok) 18%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-table {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-table-header {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-copy-all {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-copy-all:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-copy-all.copied {
+  border-color: var(--embed-ok) !important;
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-row {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-row:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-row-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-row-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.84rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-row-copied {
+  color: var(--embed-ok);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-sidebar {
+  border-left: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-sidebar-header {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-sidebar-title {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-sidebar-clear {
+  background: transparent !important;
+  color: var(--embed-danger) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-history-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-history-item {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-history-item:hover {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-hover) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-history-ip {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.78rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ip-history-meta {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.7rem;
+}
+
+/* ==========================================================================
+   8. PasswordGenerator (password) — full override of legacy rgba colors
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-password-box {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius);
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-password-text {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 1rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-action-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-action-btn.copy {
+  border: 1px solid var(--embed-border-strong) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-action-btn.copy:hover {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-hover) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-action-btn.copy.copied {
+  border-color: var(--embed-ok) !important;
+  background: color-mix(in srgb, var(--embed-ok) 14%, transparent) !important;
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-action-btn.generate {
+  border: 1px solid var(--embed-accent) !important;
+  background: var(--embed-accent-deep) !important;
+  color: var(--embed-accent-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-action-btn.generate:hover {
+  filter: brightness(1.08);
+}
+
+/* Preserve inline background color on active strength segments */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-strength-seg {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .pwgen-strength-info > span:first-child {
+  filter: brightness(0.72) saturate(1.25);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-entropy {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-section-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-preset-btn {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-preset-btn:hover {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-mode-toggle {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-mode-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-mode-btn.active {
+  background: var(--embed-active) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-mode-btn:hover:not(.active) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-setting-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-slider {
+  border-radius: 2px !important;
+  background: var(--embed-border-strong) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-slider::-webkit-slider-thumb {
+  background: var(--embed-accent);
+  box-shadow: none;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-slider::-moz-range-thumb {
+  border: 0;
+  background: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-length-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.82rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-length-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-checkbox {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: 4px !important;
+  background: var(--embed-field) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-checkbox:checked {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-checkbox:checked::after {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-checkbox-text {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-advanced-toggle {
+  background: transparent !important;
+  color: var(--embed-muted) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-advanced-toggle:hover {
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-advanced {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-custom-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-custom-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-custom-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-sep-btn {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-sep-btn.active {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-sep-btn:hover:not(.active) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-sidebar {
+  border-left: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-sidebar-header {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-sidebar-title {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-sidebar-clear {
+  background: transparent !important;
+  color: var(--embed-danger) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-history-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-history-item {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-history-item:hover {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-hover) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-history-pw {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.76rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .pwgen-history-meta {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.7rem;
+}
+
+/* ==========================================================================
+   9. ColorPicker (color) — preserve swatches & contrast chips, theme chrome
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-picker-col {
+  border-right: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-canvas-wrap {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-hue-bar {
+  border: 1px solid var(--embed-border-strong);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-alpha-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-alpha-slider {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-alpha-val {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.76rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-tool-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-tool-btn.eyedropper,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-tool-btn.random {
+  border-color: color-mix(in srgb, var(--embed-accent) 34%, transparent) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-tool-btn.save {
+  border-color: color-mix(in srgb, var(--embed-ok) 34%, transparent) !important;
+  background: color-mix(in srgb, var(--embed-ok) 12%, transparent) !important;
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-tool-btn:hover {
+  filter: brightness(1.08);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-css-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-css-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-css-input::placeholder {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-css-go {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-css-go:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+/* Preserve inline background/color on preview, contrast chips, and swatches */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-preview {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-preview-text {
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-formats {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-fmt-row {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-fmt-row:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-fmt-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.7rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-fmt-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.78rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-fmt-copied {
+  color: var(--embed-ok);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-input-group label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.68rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-hex-input,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-num-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-hex-input:focus,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-num-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-contrast-label,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-harmony-label,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-palette-label,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-history-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-contrast-chip {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-harmony-select {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-harmony-select option {
+  background: var(--embed-panel);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-harmony-swatch,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-palette-swatch,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cpick-history-swatch {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+}
+
+/* ==========================================================================
+   10. CronEditor (cron) — full override of legacy slate/rgba palette
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-header-count {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-sidebar {
+  border-right: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-sidebar-top {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-sidebar-title,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-section-label,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-field-name,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-range-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-add-btn {
+  border: 1px solid color-mix(in srgb, var(--embed-accent) 36%, transparent) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-add-btn:hover {
+  background: var(--embed-active) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-expr-item {
+  border: 1px solid transparent;
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-expr-item:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-expr-item.active {
+  border-color: color-mix(in srgb, var(--embed-accent) 42%, transparent);
+  background: var(--embed-active);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-expr-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-expr-act-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-muted);
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-expr-act-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-expr-act-btn.del:hover {
+  background: color-mix(in srgb, var(--embed-danger) 14%, transparent) !important;
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-expr-cron,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-preset-cron {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-name-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-name-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-accent) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 1.15rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-input-box.error .cron-input {
+  border-color: var(--embed-danger) !important;
+  color: var(--embed-danger) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-copy-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-copy-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-copy-btn.copied {
+  border-color: var(--embed-ok) !important;
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-sec-toggle {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-sec-toggle:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-sec-toggle input {
+  accent-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-field-labels {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-field-token {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-field-token.invalid {
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-error {
+  border: 1px solid color-mix(in srgb, var(--embed-danger) 28%, transparent);
+  border-radius: var(--embed-radius-sm);
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-description {
+  border: 1px solid color-mix(in srgb, var(--embed-accent) 28%, transparent);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-accent-soft);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-feditor {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-feditor:has(.cron-feditor-toggle.open) {
+  border-color: color-mix(in srgb, var(--embed-accent) 45%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-feditor-toggle {
+  border-radius: 0 !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-feditor-toggle:hover {
+  background: var(--embed-hover) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-feditor-toggle.open {
+  background: var(--embed-accent-soft) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-feditor-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-feditor-value {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-feditor-body {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-fq-btn,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-grid-btn {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-fq-btn:hover,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-grid-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-fq-btn.active,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-grid-btn.selected {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-range-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-range-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-preset-btn {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-preset-btn:hover {
+  border-color: var(--embed-border-strong) !important;
+  background: var(--embed-hover) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-preset-btn.active {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-preset-label {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-run-item {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-run-item:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-run-idx,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-run-rel {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-run-date {
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-run-time {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat-summary {
+  background: var(--embed-panel);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat-summary:hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat-body {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat-table th {
+  border-bottom: 1px solid var(--embed-border);
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat-table td {
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat-table td:first-child {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat-format {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat-format code {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cron-cheat-format code:last-child {
+  color: var(--embed-accent);
+}
+
+/* ==========================================================================
+   11. RegexTester (regex)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-toolbar {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-pattern-row {
+  border: 1px solid var(--embed-border-strong);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-pattern-row:focus-within {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-slash {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-pattern-input {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-accent) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.9rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-pattern-input:focus-visible {
+  outline: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-pattern-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-flag-btn {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-muted) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-flag-btn.active {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-flag-btn:hover:not(.active) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-replace-toggle {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-replace-toggle.active {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-accent-soft) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-replace-toggle:hover:not(.active) {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-error {
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-replace-row {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-replace-label,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-pane-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-replace-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.84rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-replace-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-char-count {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-textarea {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.88rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-textarea:focus-visible {
+  outline: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-results,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-match-list,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-replace-result {
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-highlight-area {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.88rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-match-hl {
+  border-bottom: 2px solid var(--embed-warn);
+  background: color-mix(in srgb, var(--embed-warn) 24%, transparent);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-match-item {
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.82rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-match-item:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-match-idx,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-match-pos {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-match-val {
+  color: var(--embed-warn);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-match-val:hover {
+  background: color-mix(in srgb, var(--embed-warn) 14%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-group {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+  font-size: 0.78rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-copied-tip {
+  border: 1px solid var(--embed-border-strong);
+  background: var(--embed-panel);
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-replaced-text {
+  color: var(--embed-ok);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-copy-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-copy-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-copy-btn.copied {
+  border-color: var(--embed-ok) !important;
+  background: color-mix(in srgb, var(--embed-ok) 14%, transparent) !important;
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rx-stats {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+/* ==========================================================================
+   12. EpochConverter (epoch)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-now-bar {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-accent-soft);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-now-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-now-value {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-now-value:hover {
+  background: var(--embed-active);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-refresh-btn {
+  border: 1px solid color-mix(in srgb, var(--embed-accent) 40%, transparent) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-accent) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-refresh-btn:hover {
+  background: var(--embed-active) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-section-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.9rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-error {
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-result-row {
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-result-row:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-result-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-result-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.86rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-copied {
+  background: color-mix(in srgb, var(--embed-ok) 14%, transparent);
+  color: var(--embed-ok);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-divider {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .ep-stats {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+/* ==========================================================================
+   13. TextCounter (textcounter)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-tool-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-tool-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-textarea {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.96rem !important;
+  line-height: 1.7;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-textarea:focus-visible {
+  outline: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-stats-pane {
+  border-left: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-stat-item {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-stat-item:hover {
+  border-color: var(--embed-border-strong);
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-stat-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-stat-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-copied {
+  background: color-mix(in srgb, var(--embed-ok) 15%, transparent);
+  color: var(--embed-ok);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-freq-title {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-freq-item {
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-freq-word {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-freq-bar {
+  background: var(--embed-accent);
+  opacity: 0.65;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-freq-count {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tc-longest-word {
+  color: var(--embed-warn);
+  font-family: var(--embed-font-mono) !important;
+}
+
+/* ==========================================================================
+   14. SpeedTest (speedtest)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-header-server {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-gauge-bg {
+  stroke: var(--embed-border-strong);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-gauge-fill {
+  stroke: var(--embed-accent);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--embed-accent) 45%, transparent));
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-gauge-number {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-gauge-unit {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-gauge-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-stat-card {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-stat-card:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-stat-icon {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-stat-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-stat-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.68rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-stat-unit {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-graph-box {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-graph-title {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-graph-range {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-details {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-detail-row {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-detail-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-detail-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-badge.good {
+  background: color-mix(in srgb, var(--embed-ok) 15%, transparent);
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-badge.ok {
+  background: color-mix(in srgb, var(--embed-warn) 15%, transparent);
+  color: var(--embed-warn);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-badge.warn {
+  background: color-mix(in srgb, var(--embed-danger) 15%, transparent);
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-start-btn {
+  border: 1px solid var(--embed-accent) !important;
+  border-radius: var(--embed-radius) !important;
+  background: var(--embed-accent-deep) !important;
+  color: var(--embed-accent-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.85rem !important;
+  box-shadow: none;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-start-btn:hover:not(:disabled) {
+  background: var(--embed-accent-deep) !important;
+  filter: brightness(1.08);
+  box-shadow: none;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-progress-bar {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-progress-fill {
+  background: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .speed-data-note {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+/* ==========================================================================
+   15. NasBrowser (nas, gdrive, onedrive)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-header-left {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-tool-btn {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-tool-btn:hover:not(:disabled) {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-hover) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-breadcrumb {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-bc-item {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-bc-item:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-bc-sep {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-error {
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-err-close {
+  background: transparent !important;
+  color: var(--embed-danger) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-mkdir-bar {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-input {
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-field) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.82rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-input:focus {
+  border-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-btn-ok {
+  border: 1px solid var(--embed-accent) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-accent-deep) !important;
+  color: var(--embed-accent-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-btn-cancel {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-connect-screen {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-connect-text {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-connect-btn {
+  border: 1px solid var(--embed-accent) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-accent-deep) !important;
+  color: var(--embed-accent-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.86rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-share-item {
+  border: 1px solid var(--embed-border) !important;
+  border-radius: var(--embed-radius) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-sub) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.82rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-share-item:hover {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-hover) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-share-name {
+  color: inherit;
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-file-row {
+  border-bottom: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.82rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-file-row:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-file-row.selected {
+  background: var(--embed-active);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-file-row.dir .nb-file-name,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-file-row.dir .nb-file-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-up-row {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--embed-muted) !important;
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.82rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-up-row:hover {
+  background: var(--embed-hover) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-file-icon {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-file-name {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-file-size,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-file-time {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-act-btn {
+  border-radius: var(--embed-radius-sm) !important;
+  background: transparent !important;
+  color: var(--embed-muted) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-act-btn:hover {
+  background: var(--embed-hover) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-act-danger {
+  color: var(--embed-danger) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-act-danger:hover {
+  background: color-mix(in srgb, var(--embed-danger) 15%, transparent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .nb-statusbar {
+  border-top: 1px solid var(--embed-border);
+  background: var(--embed-surface);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+/* ==========================================================================
+   16. Clipboard (clipboard)
+   ========================================================================== */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-modal {
+  overflow: hidden !important;
+  background: var(--embed-bg) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--embed-border) !important;
+  background: var(--embed-surface) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-header-title {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-action-btn,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-card-btn {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--embed-border-strong) !important;
+  border-radius: var(--embed-radius-sm) !important;
+  background: var(--embed-panel) !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-action-btn:hover:not(:disabled),
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-card-btn:hover:not(:disabled) {
+  border-color: var(--embed-accent) !important;
+  background: var(--embed-hover) !important;
+  color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-card-btn--danger:hover:not(:disabled) {
+  border-color: var(--embed-danger) !important;
+  background: color-mix(in srgb, var(--embed-danger) 12%, transparent) !important;
+  color: var(--embed-danger) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-hint {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-status {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-status--error {
+  border-color: color-mix(in srgb, var(--embed-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-card {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-card-image {
+  border-bottom: 1px solid var(--embed-border);
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-meta {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-card-error {
+  color: var(--embed-danger);
+  font-size: 0.78rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-paste-target {
+  border: 1px dashed var(--embed-border-strong);
+  border-radius: var(--embed-radius);
+  background: var(--embed-panel);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-paste-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-paste-text,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-added-summary {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-added-item {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-added-thumb {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .clip-added-meta {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem;
+}
+
+/* ==========================================================================
+   HUD Theme Refinements (Cobalt / Vector / Phosphor)
+   ========================================================================== */
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(
+  .notes-editor > button,
+  .chat-send-btn,
+  .ip-search-btn,
+  .pwgen-action-btn.generate,
+  .speed-start-btn,
+  .nb-btn-ok,
+  .nb-connect-btn
+):hover:not(:disabled) {
+  box-shadow: var(--hud-glow-soft, none);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(
+  .uc-swap-btn,
+  .b64-swap-btn
+) {
+  border-radius: var(--embed-radius-sm) !important;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .speed-gauge-fill {
+  filter: drop-shadow(0 0 8px var(--hud-cyan, var(--embed-accent)));
+}
+
+/* ==========================================================================
+   Mobile / Narrow Embed Window Safeguards
+   ========================================================================== */
+@media (max-width: 768px) {
+  :root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+    .notes-panel,
+    .chat-panel,
+    .md-modal,
+    .uc-modal,
+    .b64-modal,
+    .jf-modal,
+    .ip-modal,
+    .pwgen-modal,
+    .cpick-modal,
+    .cron-modal,
+    .rx-modal,
+    .ep-modal,
+    .tc-modal,
+    .speed-modal,
+    .nb-modal,
+    .clip-modal
+  ) {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    background: var(--embed-bg) !important;
+  }
+
+  :root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+    .uc-sidebar,
+    .ip-sidebar,
+    .pwgen-sidebar,
+    .cpick-picker-col,
+    .cron-sidebar,
+    .tc-stats-pane
+  ) {
+    border-color: var(--embed-border);
+  }
+}

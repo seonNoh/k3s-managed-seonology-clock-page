@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
 
 import { toolsForSurface } from '../packages/toolkit-core/src/catalog.js';
 
@@ -125,4 +126,104 @@ test('every web surface tool opens in embed mode', async ({ page }) => {
   }
   expect(results.filter((result) => result.errors.length)).toEqual([]);
   expect(results.map((result) => result.id)).toEqual(WEB_TOOL_IDS);
+});
+
+test('notes and representative tools apply HUD cobalt/phosphor themes, Seonology fonts, and full height', async ({ page }) => {
+  await page.goto('/?embed=1&tool=notes&uiTheme=hud&hudSpectrum=cobalt&uiScale=1.15');
+  const panel = page.locator('.notes-panel');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'hud');
+  await expect(page.locator('html')).toHaveAttribute('data-hud-spectrum', 'cobalt');
+  await expect(page.locator('.embed-shell')).toHaveCSS('background-color', 'rgb(4, 19, 38)');
+  await expect(panel).toHaveCSS('background-color', 'rgb(4, 19, 38)');
+  await expect(panel).toHaveCSS('font-family', /Seonology Sans/);
+
+  // Create/open note area or verify textarea style if visible
+  const textarea = page.locator('.notes-textarea');
+  if (await textarea.count()) {
+    await expect(textarea).toHaveCSS('font-family', /Seonology Sans/);
+    await expect(textarea).toHaveCSS('max-height', 'none');
+  }
+
+  // Switch to phosphor spectrum via URL
+  await page.goto('/?embed=1&tool=notes&uiTheme=hud&hudSpectrum=phosphor&uiScale=1.15');
+  await expect(page.locator('.notes-panel')).toBeVisible();
+  await expect(page.locator('.embed-shell')).toHaveCSS('background-color', 'rgb(4, 25, 12)');
+  await expect(page.locator('.notes-panel')).toHaveCSS('background-color', 'rgb(4, 25, 12)');
+});
+
+test('embed mode updates theme and spectrum live via postMessage without reloading', async ({ page }) => {
+  // Mount an iframe inside a same-origin host page (127.0.0.1 is allowed by isAllowedParentOrigin)
+  await page.goto('/?embed=1&tool=json');
+  await page.setContent(`<!doctype html><iframe id="f" src="/?embed=1&tool=notes&uiTheme=hud&hudSpectrum=cobalt" style="width:1024px;height:720px;border:0"></iframe>`);
+  const frameEl = page.locator('#f');
+  const frame = page.frameLocator('#f');
+  await expect(frame.locator('.notes-panel')).toBeVisible();
+  await expect(frame.locator('.embed-shell')).toHaveCSS('background-color', 'rgb(4, 19, 38)');
+
+  // Stamp a marker on the iframe window to prove zero reload across theme switches
+  await frameEl.evaluate((el) => {
+    el.contentWindow.__noReloadMarker = 'keep-alive';
+    el.contentWindow.postMessage({
+      type: 'seonology:embed-theme',
+      uiTheme: 'hud',
+      appearance: 'dark',
+      hudSpectrum: 'phosphor',
+      uiScale: 1.15,
+      hudMotion: 'on',
+      hudGlass: 'on',
+      locale: 'ko',
+    }, window.location.origin);
+  });
+  await expect(frame.locator('.embed-shell')).toHaveCSS('background-color', 'rgb(4, 25, 12)');
+  expect(await frameEl.evaluate((el) => el.contentWindow.__noReloadMarker)).toBe('keep-alive');
+
+  // Switch live to macOS light
+  await frameEl.evaluate((el) => {
+    el.contentWindow.postMessage({
+      type: 'seonology:embed-theme',
+      uiTheme: 'mac',
+      appearance: 'light',
+      hudSpectrum: 'cobalt',
+      uiScale: 1,
+      hudMotion: 'on',
+      hudGlass: 'on',
+      locale: 'ko',
+    }, window.location.origin);
+  });
+  await expect(frame.locator('.embed-shell')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  expect(await frameEl.evaluate((el) => el.contentWindow.__noReloadMarker)).toBe('keep-alive');
+});
+
+test('every web surface tool renders themed (non-white) in HUD cobalt with Seonology fonts', async ({ page }) => {
+  const shotIds = new Set(['notes', 'chat', 'markdown', 'json', 'ip', 'password', 'cron', 'subnet', 'slo', 'cicd', 'terraform', 'gl2gh', 'mermaid', 'repos', 'nas', 'clipboard']);
+  const shotDir = process.env.SAVE_VERIFY_SHOTS;
+  if (shotDir) await mkdir(shotDir, { recursive: true });
+
+  const violations = [];
+  for (const id of WEB_TOOL_IDS) {
+    const errors = [];
+    const onError = (error) => errors.push(error.message);
+    page.on('pageerror', onError);
+    await page.goto(`/?embed=1&tool=${id}&uiTheme=hud&hudSpectrum=cobalt&uiScale=1.15`);
+    const surface = page.locator(TOOL_SURFACE);
+    await expect(surface, `${id} HUD surface`).toBeVisible();
+
+    const style = await surface.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, font: s.fontFamily };
+    });
+    if (errors.length) violations.push({ id, reason: 'pageerror', detail: errors });
+    if (style.bg === 'rgb(255, 255, 255)' || style.bg === 'rgb(248, 250, 255)') {
+      violations.push({ id, reason: 'white-surface-in-hud', detail: style.bg });
+    }
+    if (!/Seonology Sans|Seonology Mono/.test(style.font)) {
+      violations.push({ id, reason: 'legacy-font-in-hud', detail: style.font });
+    }
+    if (shotDir && shotIds.has(id)) {
+      await page.screenshot({ path: `${shotDir}/tool-${id}-hud-cobalt.png` });
+    }
+    page.off('pageerror', onError);
+  }
+  expect(violations).toEqual([]);
 });

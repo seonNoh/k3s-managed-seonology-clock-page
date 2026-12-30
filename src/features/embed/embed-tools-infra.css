@@ -1,0 +1,3418 @@
+/*
+ * Embed theme overrides for the 12 infrastructure & visualizer tools:
+ *   1. subnet    (SubnetVisualizer.css)
+ *   2. slo       (SloCalculator.css)
+ *   3. cicd      (CiCdVisualizer.css)
+ *   4. excel     (ExcelToMarkdown.css)
+ *   5. rbac      (RbacVisualizer.css)
+ *   6. terraform (TerraformParser.css)
+ *   7. gl2gh     (GitlabToGithub.css)
+ *   8. archicon  (ArchIconSearch.css)
+ *   9. dns       (DnsLookup.css)
+ *  10. mermaid   (MermaidEditor.css)
+ *  11. infra     (InfraDashboard.css)
+ *  12. repos     (RepoCatalog.css)
+ *
+ * Strictly scoped under :root[data-embed="tool"] body .embed-shell .embed-tool-host
+ * so standalone board.seonology.com remains completely untouched.
+ */
+
+/* ==========================================================================
+   0. Shared Embed Reset for All 12 Infra / Visualizer Tools
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-overlay,
+  .slo-overlay,
+  .cicd-overlay,
+  .e2m-overlay,
+  .rbac-overlay,
+  .tfp-overlay,
+  .gl2gh-overlay,
+  .archi-overlay,
+  .dns-overlay,
+  .mm-overlay,
+  .infra-overlay,
+  .repocat-overlay
+) {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) {
+  --bg-primary: var(--embed-bg);
+  --bg-card: var(--embed-panel);
+  --text-primary: var(--embed-text);
+  --text-secondary: var(--embed-sub);
+  --text-muted: var(--embed-muted);
+  --accent-primary: var(--embed-accent);
+  --accent-secondary: var(--embed-accent);
+  --border-color: var(--embed-border);
+
+  flex: 1 1 auto;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 !important;
+  background: var(--embed-bg) !important;
+  background-image: none !important;
+  color: var(--embed-text) !important;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.875rem;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+  transform: none !important;
+  overflow: hidden;
+}
+
+/* Neutralize modal-system.css aggressive !important sizing/font rules inside the 12 tools */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) :is(h1, h2, [class$="-header-title"], .repocat-title) {
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.95rem !important;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) :is(small, [class$="-label"], [class$="-hint"], [class$="-status"], [class$="-server"]) {
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) :is(button, select) {
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+  border-radius: var(--embed-radius-sm) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) :is(input, textarea) {
+  font-size: 0.8rem !important;
+  border-radius: var(--embed-radius-sm) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--embed-accent) !important;
+  outline-offset: 1px;
+}
+
+/* Unified headers across all 12 tools */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-header,
+  .slo-header,
+  .cicd-header,
+  .e2m-header,
+  .rbac-header,
+  .tfp-header,
+  .gl2gh-header,
+  .archi-header,
+  .dns-header,
+  .mm-header,
+  .infra-header,
+  .repocat-header
+) {
+  background: var(--embed-surface) !important;
+  border-bottom: 1px solid var(--embed-border) !important;
+  padding: 12px 18px;
+}
+
+/* Unified scrollbars across all 12 tools */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) *::-webkit-scrollbar-thumb {
+  background: var(--embed-border-strong);
+  border-radius: 3px;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+  .subnet-modal,
+  .slo-modal,
+  .cicd-container,
+  .e2m-container,
+  .rbac-container,
+  .tfp-container,
+  .gl2gh-container,
+  .archi-container,
+  .dns-modal,
+  .mm-modal,
+  .infra-modal,
+  .repocat-modal
+) *::-webkit-scrollbar-thumb:hover {
+  background: var(--embed-accent);
+}
+
+
+/* ==========================================================================
+   1. CIDR / Subnet Visualizer (SubnetVisualizer.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-header-count {
+  color: var(--embed-sub);
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  font-family: var(--embed-font-mono);
+  font-size: 0.72rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-add-row,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-split-row {
+  flex-wrap: wrap;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-add-input,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-split-select {
+  min-width: 0;
+  flex: 1 1 88px;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-left {
+  width: 300px;
+  min-width: 280px;
+  overflow-x: hidden;
+  background: var(--embed-surface);
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-right {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-section {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-section-title {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+  font-size: 0.68rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-vpc-input {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.95rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-vpc-input:focus {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-vpc-input.error {
+  border-color: var(--embed-danger);
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-vpc-info {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+  font-size: 0.72rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-preset-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-preset-btn:hover {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-add-input {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-add-input.name {
+  font-family: var(--embed-font-system) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-add-input.cidr {
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-add-input:focus {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-add-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-add-btn {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-add-btn:hover {
+  background: var(--embed-active);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-split-select {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-size: 0.75rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-split-btn {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-accent);
+  color: var(--embed-accent);
+  font-size: 0.75rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-split-btn:hover:not(:disabled) {
+  background: var(--embed-active);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-clear-btn {
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--embed-danger) 32%, transparent);
+  color: var(--embed-danger);
+  font-size: 0.75rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-clear-btn:hover {
+  background: color-mix(in srgb, var(--embed-danger) 18%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-item {
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-item:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-item.selected {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-item.invalid {
+  border-color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-item.outside {
+  border-color: var(--embed-warn);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-name {
+  background: transparent;
+  border-radius: 0 !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-name:focus {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-cidr {
+  background: transparent;
+  border-radius: 0 !important;
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-cidr:focus {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-hosts {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-err {
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-del {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-del:hover {
+  color: var(--embed-danger);
+  background: color-mix(in srgb, var(--embed-danger) 14%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-list-empty,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-no-vpc {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-warnings {
+  background: color-mix(in srgb, var(--embed-warn) 10%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--embed-warn) 28%, transparent);
+  color: var(--embed-warn);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-warning-text strong {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-viz-range {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-viz-bar {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-viz-free {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 4px,
+    var(--embed-hover) 4px,
+    var(--embed-hover) 8px
+  );
+  border-right: 1px dashed var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-viz-block {
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-viz-block.selected {
+  border-color: var(--embed-text);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--embed-accent) 40%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-viz-block-label {
+  color: #ffffff;
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.65rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-viz-tick {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-util-bar {
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-util-fill {
+  background: linear-gradient(90deg, var(--embed-accent-deep), var(--embed-accent));
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-util-info {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-block-card {
+  background: var(--embed-panel);
+  border-top-color: var(--embed-border) !important;
+  border-right-color: var(--embed-border) !important;
+  border-bottom-color: var(--embed-border) !important;
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-block-card:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-block-card.selected {
+  background: var(--embed-accent-soft);
+  border-top-color: var(--embed-accent) !important;
+  border-right-color: var(--embed-accent) !important;
+  border-bottom-color: var(--embed-accent) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-block-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-block-cidr {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-block-stats span {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-block-pct {
+  color: var(--embed-ok) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-block-out {
+  color: var(--embed-warn) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail-header {
+  background: var(--embed-surface);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail-cidr {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail-grid {
+  background: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail-row {
+  background: var(--embed-panel) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail-row:hover {
+  background: var(--embed-hover) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-detail-value.copied {
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-aws-reserved {
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-aws-ip {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-aws-desc {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-free-item {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-free-item:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-free-range {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-free-size {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-free-more {
+  color: var(--embed-muted);
+}
+
+
+/* ==========================================================================
+   2. SLO / SLI Calculator (SloCalculator.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-main {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-side {
+  background: var(--embed-surface);
+  border-left: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-section-title {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+  font-size: 0.68rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-nines-badge {
+  background: var(--embed-panel);
+  border-radius: var(--embed-radius-sm);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-target-input {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 1.45rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-target-input:focus {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-target-pct {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-quick-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-quick-btn:hover {
+  background: var(--embed-hover);
+  border-color: var(--embed-border-strong);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-quick-btn.active {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-window-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-window-btn:hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-window-btn.active {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-budget-card {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-copy-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-copy-btn:hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-copy-btn.copied {
+  color: var(--embed-ok);
+  border-color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-budget-value {
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-budget-desc {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-budget-bar {
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-budget-bar-uptime {
+  background: var(--embed-accent-soft);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-budget-bar-labels {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-window-card {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-window-card:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-window-card.active {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-window-card-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-window-card-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-reverse-input {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-reverse-input:focus {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-reverse-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-reverse-per,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-reverse-arrow,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-reverse-nines {
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-reverse-slo {
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-composite-section {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-dep-add-btn {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-dep-add-btn:hover {
+  background: var(--embed-active);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-dep-name {
+  background: transparent;
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-dep-name:focus {
+  background: var(--embed-field);
+  border-color: var(--embed-border-strong);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-dep-slo-input {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-dep-slo-input:focus {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-dep-pct {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-dep-del {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-dep-del:hover {
+  color: var(--embed-danger);
+  background: color-mix(in srgb, var(--embed-danger) 14%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-composite-result {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-composite-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-composite-value {
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-composite-budget {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-composite-note {
+  color: var(--embed-muted);
+  border-top: 1px solid var(--embed-border);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-type-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.7rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-type-btn:hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-type-btn.active {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-field-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+  font-size: 0.65rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-input {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-input:focus {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-add-btn {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-add-btn:hover:not(:disabled) {
+  background: var(--embed-active);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-result {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-ratio,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-h-ratio {
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-status.ok,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-h-status.ok {
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-status.burn,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-h-status.burn {
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-clear {
+  color: var(--embed-muted);
+  font-size: 0.7rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-clear:hover {
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-history-item:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-sli-h-time {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-ref {
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-ref-summary {
+  background: var(--embed-panel);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-ref-summary:hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-ref-body {
+  background: var(--embed-surface);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-ref-table th {
+  color: var(--embed-muted);
+  border-bottom: 1px solid var(--embed-border);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-ref-table td {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-ref-table td:last-child {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-ref-table tr:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-ref-table tr.active {
+  background: var(--embed-accent-soft);
+}
+
+
+/* ==========================================================================
+   3. CI/CD Pipeline Visualizer (CiCdVisualizer.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-title-row {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-editor-panel {
+  background: var(--embed-surface);
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-platform-tabs {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-platform-tab {
+  color: var(--embed-muted);
+  border-radius: 0 !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-platform-tab:hover {
+  color: var(--embed-text);
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-platform-tab.active {
+  color: var(--embed-accent);
+  border-bottom-color: var(--embed-accent);
+  background: var(--embed-accent-soft);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-editor-toolbar {
+  background: var(--embed-panel);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-editor-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-btn-sm {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-accent);
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-btn-sm:hover {
+  background: var(--embed-active);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-textarea {
+  background: var(--embed-field);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.78rem !important;
+  border-radius: 0 !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-error {
+  background: color-mix(in srgb, var(--embed-danger) 12%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--embed-danger) 30%, transparent);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-stats {
+  background: var(--embed-surface);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-stat {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-stat-val {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-stat-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-job-detail {
+  background: var(--embed-panel);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-detail-header {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-detail-header h3 {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-detail-key {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-detail-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-env-badge {
+  background: color-mix(in srgb, var(--embed-ok) 15%, transparent);
+  color: var(--embed-ok) !important;
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-when-badge,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-allow-badge {
+  background: color-mix(in srgb, var(--embed-warn) 15%, transparent);
+  color: var(--embed-warn) !important;
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-step-item {
+  background: var(--embed-field);
+  border-left: 2px solid var(--embed-accent);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-step-num {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-step-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-step-uses,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-script-cmd {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-step-run {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-visual-panel {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-pipeline-bar {
+  background: var(--embed-surface);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-pipeline-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-trigger-tag {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-stage-tag {
+  background: var(--embed-panel) !important;
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+  border-radius: var(--embed-radius-sm);
+}
+
+/* CI/CD SVG graph node/edge overrides */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-node rect[fill="#1a1a2e"] {
+  fill: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-node text[fill="#e2e8f0"],
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-node text[fill="#fff"] {
+  fill: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-node text[fill="#94a3b8"] {
+  fill: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-graph-svg > text[fill="#64748b"] {
+  fill: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-edge {
+  stroke: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-graph-svg marker#arrow polygon {
+  fill: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-graph-svg marker#arrow-hover polygon {
+  fill: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-node:hover rect:first-child {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--embed-accent) 32%, transparent));
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-legend {
+  background: var(--embed-surface);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-legend-item {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-legend-line {
+  border-top-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-legend-line.dashed {
+  border-top-color: var(--embed-warn);
+}
+
+
+/* ==========================================================================
+   4. Excel to Markdown Table (ExcelToMarkdown.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-title-row {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-input-section {
+  background: var(--embed-surface);
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-toolbar {
+  background: var(--embed-panel);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-toolbar-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-btn-sm {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-accent);
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-btn-sm:hover {
+  background: var(--embed-active);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-btn-danger {
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--embed-danger) 30%, transparent);
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-btn-danger:hover {
+  background: color-mix(in srgb, var(--embed-danger) 18%, transparent);
+  border-color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-textarea {
+  background: var(--embed-field);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.78rem !important;
+  border-radius: 0 !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-paste-hint {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-options {
+  background: var(--embed-surface);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-opt-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-opt-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-opt-btn:hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-opt-btn.active {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-toggle {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-toggle input[type="checkbox"] {
+  accent-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-stats {
+  background: var(--embed-panel);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-stat {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-stat-sep {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-output-section {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-btn-copy {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-accent);
+  color: var(--embed-accent);
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-btn-copy:hover:not(:disabled) {
+  background: var(--embed-active);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-btn-copy.copied {
+  background: color-mix(in srgb, var(--embed-ok) 16%, transparent);
+  border-color: var(--embed-ok);
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-output-code {
+  background: var(--embed-field);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-preview-section {
+  background: var(--embed-surface);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-preview-table th {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+  border: 1px solid var(--embed-border);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-preview-table td {
+  color: var(--embed-text);
+  border: 1px solid var(--embed-border);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-preview-table tbody tr:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-history {
+  background: var(--embed-panel);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-history-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-history-meta {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .e2m-history-preview {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+
+/* ==========================================================================
+   5. RBAC Visualizer (RbacVisualizer.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-title-row {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-subtitle {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-editor-panel {
+  background: var(--embed-surface);
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-editor-toolbar {
+  background: var(--embed-panel);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-editor-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-btn-sm {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-accent);
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-btn-sm:hover {
+  background: var(--embed-active);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-btn-danger {
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--embed-danger) 30%, transparent);
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-btn-danger:hover {
+  background: color-mix(in srgb, var(--embed-danger) 18%, transparent);
+  border-color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-textarea {
+  background: var(--embed-field);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.76rem !important;
+  border-radius: 0 !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-error {
+  background: color-mix(in srgb, var(--embed-danger) 12%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--embed-danger) 30%, transparent);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-stats {
+  background: var(--embed-surface);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-stat {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-stat-val {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-stat-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-detail {
+  background: var(--embed-panel);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-detail-header h3 {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-detail-badge {
+  border-radius: var(--embed-radius-sm);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-detail-key {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-detail-value {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-connected-item {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-connected-item:hover {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-conn-type {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-conn-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-rule-card,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-perm-card {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-rule-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.65rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-resource-tag {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-verb-tag {
+  background: var(--embed-panel);
+  font-family: var(--embed-font-mono);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-rule-apis {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-perm-role {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-perm-ns {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-visual-panel {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-visual-toolbar {
+  background: var(--embed-surface);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-search-wrap {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-search-wrap:focus-within {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-search-input {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-search-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-filter-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-filter-btn:hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-filter-btn.active {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-layer-labels {
+  background: var(--embed-surface);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-layer-label {
+  font-family: var(--embed-font-system);
+  opacity: 0.9;
+}
+
+/* RBAC SVG graph node/edge overrides */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-node rect[fill="#12122a"] {
+  fill: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-node text[fill="#e2e8f0"],
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-node text[fill="#fff"] {
+  fill: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-node text[fill="#64748b"] {
+  fill: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-edge {
+  stroke: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-graph-svg marker#rbac-arrow polygon {
+  fill: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-graph-svg marker#rbac-arrow-hl polygon {
+  fill: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-legend {
+  background: var(--embed-surface);
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-legend-item {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-legend-line {
+  border-top-color: var(--embed-accent);
+}
+
+
+/* ==========================================================================
+   6. Terraform State Parser (TerraformParser.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-title-row {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-title-row h2 {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: var(--embed-text) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-editor-panel {
+  background: var(--embed-surface);
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-editor-label {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-btn-sm {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-accent);
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-btn-sm:hover {
+  background: var(--embed-active);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-btn-sm.copied {
+  border-color: var(--embed-ok);
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-btn-danger {
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--embed-danger) 30%, transparent);
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-btn-danger:hover {
+  background: color-mix(in srgb, var(--embed-danger) 18%, transparent);
+  border-color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-textarea {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.75rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-textarea:focus {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-error {
+  background: color-mix(in srgb, var(--embed-danger) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--embed-danger) 30%, transparent);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-meta-row {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-meta-key {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-meta-val {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-cat-chip {
+  color: var(--embed-sub);
+  font-size: 0.7rem !important;
+  border-radius: 999px !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-section-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-output-item {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-output-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-output-value {
+  color: var(--embed-ok);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-output-value.sensitive {
+  color: var(--embed-warn);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-visual-panel {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-search-wrap {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-search-wrap:focus-within {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-search-input {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-search-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-view-btns {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-view-btn {
+  color: var(--embed-sub);
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-view-btn:hover {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-view-btn.active {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-empty,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-empty-list {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-resource-card {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-resource-card:hover {
+  background: var(--embed-hover);
+  border-color: var(--embed-border-strong);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-resource-card.selected {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-res-address {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-res-mode {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-res-id {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-tag {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-deps-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+  font-size: 0.65rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-dep-link {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.68rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-dep-link:hover {
+  background: var(--embed-active);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-res-attrs {
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-attrs-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-attrs-json {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-graph-scroll {
+  background: var(--embed-surface);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+/* Terraform SVG graph overrides */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-graph-node rect[fill="#12122a"] {
+  fill: var(--embed-panel);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-graph-node text {
+  fill: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-graph-svg path[stroke="#6366f1"] {
+  stroke: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-graph-svg marker#tf-arrow polygon {
+  fill: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-table-scroll {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-table th {
+  background: var(--embed-surface);
+  color: var(--embed-sub);
+  border-bottom: 1px solid var(--embed-border);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-table td {
+  border-bottom: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-table tr:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-table tr.selected {
+  background: var(--embed-accent-soft);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-table-addr {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-table-id {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-table-prov {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-table-deps {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-legend {
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-legend-item {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+
+/* ==========================================================================
+   7. GitLab CI -> GitHub Actions Converter (GitlabToGithub.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-title-row h2 {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: var(--embed-text) !important;
+  color: var(--embed-text) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-input-panel {
+  background: var(--embed-surface);
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-output-panel {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-panel-label,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-output-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-btn-sm {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-accent);
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-btn-sm:hover {
+  background: var(--embed-active);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-btn-sm.copied {
+  border-color: var(--embed-ok);
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-btn-danger {
+  background: color-mix(in srgb, var(--embed-danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--embed-danger) 30%, transparent);
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-btn-danger:hover {
+  background: color-mix(in srgb, var(--embed-danger) 18%, transparent);
+  border-color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-tabs {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-tab {
+  color: var(--embed-sub);
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-tab:hover {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-tab.active {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-textarea {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-textarea:focus {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-textarea::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-stat {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-stat-val {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-stat-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-msg.warn {
+  background: color-mix(in srgb, var(--embed-warn) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--embed-warn) 30%, transparent);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-warn);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-msg.info {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-output-code {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+  font-size: 0.76rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-map-scroll {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-map-table th {
+  background: var(--embed-surface);
+  color: var(--embed-sub);
+  border-bottom: 1px solid var(--embed-border);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-map-table td {
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-map-table tr:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-map-gitlab {
+  color: var(--embed-warn);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-map-github {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .gl2gh-map-desc {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+
+/* ==========================================================================
+   8. Architecture Icon Search (ArchIconSearch.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-title-row {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-badge {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-sidebar {
+  background: var(--embed-surface);
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-search-wrap {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-search-wrap:focus-within {
+  border-color: var(--embed-accent);
+  box-shadow: 0 0 0 2px var(--embed-accent-soft);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-search-input {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system) !important;
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-search-input::placeholder {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-search-clear {
+  background: var(--embed-hover);
+  color: var(--embed-sub);
+  border-radius: 50% !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-cat-btn {
+  color: var(--embed-sub);
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-cat-btn:hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-cat-btn.active {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-cat-count {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-size-toggle,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-detail {
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-size-label {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-size-btns {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-size-btn {
+  color: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-size-btn.active {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+}
+
+/* Crisp light preview boxes so monochrome dark SVG icons (Simple Icons / Tabler) stay clearly visible across all 5 modes */
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-icon-svg {
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: var(--embed-radius-sm);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-detail-preview-img {
+  width: 84px;
+  height: 84px;
+  padding: 12px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: var(--embed-radius);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-detail-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-detail-cat {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-detail-tag {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-detail-tag:hover {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-dl-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.7rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-dl-btn:hover {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-dl-btn.copied {
+  background: color-mix(in srgb, var(--embed-ok) 15%, transparent);
+  border-color: var(--embed-ok);
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-main {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-result-count {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-search-tag {
+  background: var(--embed-accent-soft);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-pager-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.74rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-pager-btn:not(:disabled):hover {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-pager-info {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-icon-card {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius) !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-icon-card:hover {
+  background: var(--embed-hover);
+  border-color: var(--embed-border-strong);
+  box-shadow: none;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-icon-card.selected {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  box-shadow: 0 0 0 1px var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-icon-name {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-icon-card:hover .archi-icon-name,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-icon-card.selected .archi-icon-name {
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .archi-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+
+/* ==========================================================================
+   9. DNS Lookup (DnsLookup.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-toolbar {
+  background: var(--embed-surface);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-input {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.84rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-input:focus {
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-input::placeholder {
+  color: var(--embed-muted);
+  opacity: 1;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-type-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.72rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-type-btn:hover:not(.active) {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-type-btn.active {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-lookup-btn {
+  background: var(--embed-accent-soft);
+  border: 1px solid var(--embed-accent);
+  color: var(--embed-accent);
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-lookup-btn:hover:not(:disabled) {
+  background: var(--embed-active);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-all-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-all-btn:hover:not(:disabled) {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-error {
+  background: color-mix(in srgb, var(--embed-danger) 12%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--embed-danger) 28%, transparent);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-body {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-results-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-table-head {
+  color: var(--embed-muted);
+  border-bottom: 1px solid var(--embed-border);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-table-row {
+  font-family: var(--embed-font-mono);
+  border-radius: var(--embed-radius-sm);
+  border-bottom: 1px solid color-mix(in srgb, var(--embed-border) 50%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-table-row:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-col-name {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-col-data {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-col-ttl {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-type-badge {
+  border-radius: var(--embed-radius-sm);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-copied {
+  color: var(--embed-ok);
+  background: color-mix(in srgb, var(--embed-ok) 15%, transparent);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-history {
+  border-top: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-history-item {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-history-item:hover {
+  background: var(--embed-hover);
+  border-color: var(--embed-border-strong);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-history-domain {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+  font-size: 0.78rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-history-type {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-history-time {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .dns-stats {
+  background: var(--embed-surface);
+  border-top: 1px solid var(--embed-border);
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+
+/* ==========================================================================
+   10. Mermaid Editor (MermaidEditor.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-header-icon {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-tool-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-tool-btn:hover {
+  background: var(--embed-hover);
+  border-color: var(--embed-border-strong);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-tool-btn.copied {
+  border-color: var(--embed-ok);
+  background: color-mix(in srgb, var(--embed-ok) 14%, transparent);
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-templates {
+  background: var(--embed-surface);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-template-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.76rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-template-btn:hover {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-error {
+  background: color-mix(in srgb, var(--embed-danger) 12%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--embed-danger) 28%, transparent);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-body {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-editor-pane {
+  background: var(--embed-surface);
+  border-right: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-preview-pane {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-pane-header {
+  background: var(--embed-panel);
+  border-bottom: 1px solid var(--embed-border);
+  padding: 8px 16px;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-pane-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-char-count {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-textarea {
+  background: var(--embed-field);
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono) !important;
+  font-size: 0.8rem !important;
+  border-radius: 0 !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-textarea::placeholder {
+  color: var(--embed-muted);
+  opacity: 1;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .mm-preview {
+  background: var(--embed-bg);
+}
+
+
+/* ==========================================================================
+   11. Infrastructure Dashboard (InfraDashboard.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-header-left {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-refresh-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-refresh-btn:hover:not(:disabled) {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-tabs {
+  background: var(--embed-surface);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-tab {
+  color: var(--embed-muted);
+  border-radius: 0 !important;
+  font-size: 0.8rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-tab:hover {
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-tab.active {
+  color: var(--embed-accent);
+  border-bottom-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-body {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .loading-progress.infra-batch-progress {
+  --loading-accent: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-error {
+  background: color-mix(in srgb, var(--embed-danger) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--embed-danger) 28%, transparent);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-summary-item {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-sum-val {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-sum-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-sum-online {
+  color: var(--embed-ok);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-sum-offline {
+  color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-node-card {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-node-card:hover {
+  border-color: var(--embed-border-strong);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-node-card.node-notready {
+  border-color: var(--embed-danger);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-node-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-node-type {
+  font-family: var(--embed-font-system);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-nt-home {
+  background: var(--embed-accent-soft);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-node-source {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-chart-label {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+  font-size: 0.66rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-donut-text {
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-donut circle[stroke="rgba(255,255,255,0.04)"] {
+  stroke: var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-donut circle[stroke="#6366f1"] {
+  stroke: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-donut text[fill="#6366f1"] {
+  fill: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-node-detail {
+  color: var(--embed-sub);
+  border-top: 1px solid var(--embed-border);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-ns-title {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-ns-name {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-ns-bar-bg,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-vol-bar-bg {
+  background: var(--embed-field);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-ns-bar,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-vol-bar {
+  background: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-vol-bar.warn {
+  background: var(--embed-warn);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-ns-count {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-device-row {
+  font-family: var(--embed-font-mono);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-device-row:hover {
+  background: var(--embed-hover);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-device-dot {
+  background: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-device-dot.on {
+  background: var(--embed-ok);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--embed-ok) 45%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-device-name,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-nas-model,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-vol-name,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-disk-id,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-net-dev,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-share-name,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-conn-user {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-device-ip,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-conn-from {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-device-os,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-device-seen,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-nas-fw,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-nas-uptime,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-vol-size,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-vol-pct,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-disk-model,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-share-path,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-conn-type {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-nas-info {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-nas-temp,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-vol-pct.warn,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-disk-temp.warn,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-disk-status.warn {
+  color: var(--embed-warn);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-disk-card,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-net-item,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-share-item {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-disk-temp,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-net-tx {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-disk-status,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-net-rx {
+  color: var(--embed-ok);
+  font-family: var(--embed-font-mono);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .infra-conn-item:hover {
+  background: var(--embed-hover);
+}
+
+
+/* ==========================================================================
+   12. Repository Catalog (RepoCatalog.css)
+   ========================================================================== */
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-header-left {
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-count {
+  color: var(--embed-sub);
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius-sm);
+  font-family: var(--embed-font-mono);
+  font-size: 0.74rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-live {
+  background: var(--embed-muted);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-live.on {
+  background: var(--embed-ok);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--embed-ok) 55%, transparent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-stale {
+  color: var(--embed-warn);
+  font-family: var(--embed-font-mono);
+  font-size: 0.74rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-btn {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-btn:hover:not(:disabled) {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-error {
+  background: color-mix(in srgb, var(--embed-danger) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--embed-danger) 28%, transparent);
+  border-radius: var(--embed-radius-sm);
+  color: var(--embed-danger);
+  font-family: var(--embed-font-system);
+  font-size: 0.82rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-loading,
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-empty {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-system);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-tabs {
+  background: var(--embed-surface);
+  border-bottom: 1px solid var(--embed-border);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-tab {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+  font-size: 0.78rem !important;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-tab:hover:not(.active) {
+  background: var(--embed-hover);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-tab.active {
+  background: var(--embed-accent-soft);
+  border-color: var(--embed-accent);
+  color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-tab-n {
+  font-family: var(--embed-font-mono);
+  font-size: 0.72rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-body {
+  background: var(--embed-bg);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-section-name {
+  color: var(--embed-accent);
+  font-family: var(--embed-font-system);
+  font-size: 0.78rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-section-n {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+  font-size: 0.74rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-card {
+  background: var(--embed-panel);
+  border: 1px solid var(--embed-border);
+  border-radius: var(--embed-radius);
+  color: var(--embed-text);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-card:hover {
+  background: var(--embed-hover);
+  border-color: var(--embed-accent);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-card-name {
+  color: var(--embed-text);
+  font-family: var(--embed-font-mono);
+  font-size: 0.85rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-badge {
+  border-radius: var(--embed-radius-sm);
+  font-family: var(--embed-font-mono);
+  font-size: 0.68rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-badge.priv {
+  background: color-mix(in srgb, var(--embed-warn) 15%, transparent);
+  color: var(--embed-warn);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-badge.fork {
+  background: var(--embed-field);
+  border: 1px solid var(--embed-border);
+  color: var(--embed-sub);
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-card-desc {
+  color: var(--embed-sub);
+  font-family: var(--embed-font-system);
+  font-size: 0.8rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-card-meta {
+  color: var(--embed-muted);
+  font-family: var(--embed-font-mono);
+  font-size: 0.74rem;
+}
+
+:root[data-embed="tool"] body .embed-shell .embed-tool-host .repocat-lang {
+  color: var(--embed-accent);
+}
+
+
+/* ==========================================================================
+   13. HUD Tactical Refinements (Cobalt / Vector / Phosphor)
+   ========================================================================== */
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(
+  .subnet-header,
+  .slo-header,
+  .cicd-header,
+  .e2m-header,
+  .rbac-header,
+  .tfp-header,
+  .gl2gh-header,
+  .archi-header,
+  .dns-header,
+  .mm-header,
+  .infra-header,
+  .repocat-header
+) {
+  border-bottom-color: var(--hud-border, var(--embed-border)) !important;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(
+  .cicd-textarea,
+  .e2m-textarea,
+  .e2m-output-code,
+  .rbac-textarea,
+  .tfp-textarea,
+  .tfp-attrs-json,
+  .gl2gh-textarea,
+  .gl2gh-output-code,
+  .mm-textarea
+) {
+  background: var(--hud-abyss, var(--embed-field));
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(
+  .subnet-list-item.selected,
+  .subnet-block-card.selected,
+  .slo-quick-btn.active,
+  .slo-window-btn.active,
+  .slo-window-card.active,
+  .cicd-platform-tab.active,
+  .e2m-opt-btn.active,
+  .rbac-filter-btn.active,
+  .tfp-view-btn.active,
+  .tfp-resource-card.selected,
+  .gl2gh-tab.active,
+  .archi-cat-btn.active,
+  .archi-icon-card.selected,
+  .dns-type-btn.active,
+  .infra-tab.active,
+  .repocat-tab.active
+) {
+  box-shadow: var(--hud-glow-soft, none);
+}
+
+
+/* ==========================================================================
+   14. macOS Light Mode High-Contrast Adjustments
+   ========================================================================== */
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .dns-type-a {
+  background: rgba(21, 128, 61, 0.12);
+  color: #15803d;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .dns-type-aaaa {
+  background: rgba(3, 105, 161, 0.12);
+  color: #0369a1;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .dns-type-cname {
+  background: rgba(180, 83, 9, 0.12);
+  color: #b45309;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .dns-type-mx {
+  background: rgba(109, 40, 217, 0.12);
+  color: #6d28d9;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .dns-type-ns {
+  background: rgba(194, 65, 12, 0.12);
+  color: #c2410c;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .dns-type-txt {
+  background: rgba(55, 65, 81, 0.12);
+  color: #374151;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .dns-type-soa {
+  background: rgba(190, 18, 60, 0.12);
+  color: #be123c;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .infra-nt-lightsail {
+  background: rgba(194, 65, 12, 0.12);
+  color: #c2410c;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .cicd-env-badge {
+  background: rgba(21, 128, 61, 0.12);
+  color: #15803d !important;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .cicd-when-badge {
+  background: rgba(180, 83, 9, 0.12);
+  color: #b45309 !important;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .cicd-allow-badge {
+  background: rgba(194, 65, 12, 0.12);
+  color: #c2410c !important;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .cicd-node text[fill="#f59e0b"] {
+  fill: #b45309;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .cicd-node text[fill="#f97316"] {
+  fill: #c2410c;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .gl2gh-map-gitlab,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .gl2gh-msg.warn,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .repocat-badge.priv,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .repocat-stale,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .subnet-warnings,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .subnet-block-out,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .tfp-output-value.sensitive,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .infra-nas-temp,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .infra-vol-pct.warn,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .infra-disk-temp.warn,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .infra-disk-status.warn {
+  color: #b45309 !important;
+}
+
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .subnet-block-pct,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .tfp-output-value:not(.sensitive),
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .slo-sli-status.ok,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .slo-sli-h-status.ok,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .infra-sum-online,
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .infra-disk-status:not(.warn),
+:root[data-embed="tool"][data-color-mode="light"] body .embed-shell .embed-tool-host .infra-net-rx {
+  color: #15803d !important;
+}
+
+
+/* ==========================================================================
+   15. Responsive Split Borders & Mobile Override Protection
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  :root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+    .cicd-editor-panel,
+    .e2m-input-section,
+    .rbac-editor-panel,
+    .tfp-editor-panel,
+    .gl2gh-input-panel
+  ) {
+    border-right: none;
+    border-bottom: 1px solid var(--embed-border);
+  }
+}
+
+@media (max-width: 768px) {
+  :root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+    .subnet-modal,
+    .slo-modal,
+    .cicd-container,
+    .e2m-container,
+    .rbac-container,
+    .tfp-container,
+    .gl2gh-container,
+    .archi-container,
+    .dns-modal,
+    .mm-modal,
+    .infra-modal,
+    .repocat-modal
+  ) {
+    background: var(--embed-bg) !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :root[data-embed="tool"] body .embed-shell .embed-tool-host :is(
+    .subnet-left,
+    .archi-sidebar,
+    .mm-editor-pane
+  ) {
+    border-right: none;
+    border-bottom: 1px solid var(--embed-border);
+  }
+
+  :root[data-embed="tool"] body .embed-shell .embed-tool-host .slo-side {
+    border-left: none;
+    border-top: 1px solid var(--embed-border);
+  }
+}
