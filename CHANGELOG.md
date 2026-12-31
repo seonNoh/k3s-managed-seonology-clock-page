@@ -1,3 +1,11 @@
+## [1.70.0] - 2026-12-31
+
+### Features
+
+- feat(embed): update embedded tools and charts with the 08 OLED palette and the P08 Hangul font
+- feat(embed): let users retry failed tools and dismiss or reopen error messages
+- feat(nginx): serve custom 404 and 5xx pages for browser and iframe navigations
+
 ## [1.69.0] - 2026-12-30
 
 ### Features

@@ -347,13 +347,13 @@ function layoutGraph(nodes, edges) {
    ═══════════════════════════════════════════════ */
 
 const TYPE_COLORS = {
-  user: '#6366f1',
-  group: '#8b5cf6',
-  serviceaccount: '#0ea5e9',
-  rolebinding: '#f59e0b',
-  clusterrolebinding: '#f97316',
-  role: '#10b981',
-  clusterrole: '#14b8a6',
+  user: 'var(--hud-cyan, #6366f1)',
+  group: 'var(--hud-mist, #8b5cf6)',
+  serviceaccount: 'var(--hud-series-3, #0ea5e9)',
+  rolebinding: 'var(--hud-warn, #f59e0b)',
+  clusterrolebinding: 'var(--hud-crit, #f97316)',
+  role: 'var(--hud-text, #10b981)',
+  clusterrole: 'var(--hud-sub, #14b8a6)',
 };
 
 const TYPE_LABELS = {
@@ -367,14 +367,14 @@ const TYPE_LABELS = {
 };
 
 const VERB_COLORS = {
-  get: '#22c55e',
-  list: '#22c55e',
-  watch: '#22c55e',
-  create: '#3b82f6',
-  update: '#f59e0b',
-  patch: '#f59e0b',
-  delete: '#ef4444',
-  '*': '#a855f7',
+  get: 'var(--hud-cyan, #22c55e)',
+  list: 'var(--hud-cyan, #22c55e)',
+  watch: 'var(--hud-cyan, #22c55e)',
+  create: 'var(--hud-mist, #3b82f6)',
+  update: 'var(--hud-warn, #f59e0b)',
+  patch: 'var(--hud-warn, #f59e0b)',
+  delete: 'var(--hud-crit, #ef4444)',
+  '*': 'var(--hud-text, #a855f7)',
 };
 
 /* ═══════════════════════════════════════════════
@@ -569,7 +569,7 @@ export default function RbacVisualizer({ isOpen, onClose }) {
             {details && (
               <div className="rbac-detail">
                 <div className="rbac-detail-header">
-                  <span className="rbac-detail-badge" style={{ background: TYPE_COLORS[details.node.type] + '25', color: TYPE_COLORS[details.node.type], borderColor: TYPE_COLORS[details.node.type] + '40' }}>
+                  <span className="rbac-detail-badge" style={{ background: 'color-mix(in srgb, currentColor 14.51%, transparent)', color: TYPE_COLORS[details.node.type], borderColor: 'color-mix(in srgb, currentColor 25.1%, transparent)' }}>
                     {TYPE_LABELS[details.node.type]}
                   </span>
                   <h3>{details.node.label}</h3>
@@ -622,7 +622,7 @@ export default function RbacVisualizer({ isOpen, onClose }) {
                             <span className="rbac-rule-label">verbs</span>
                             <div className="rbac-rule-tags">
                               {rule.verbs.map((v, idx) => (
-                                <span key={idx} className="rbac-verb-tag" style={{ color: VERB_COLORS[v] || '#94a3b8', borderColor: (VERB_COLORS[v] || '#94a3b8') + '40' }}>
+                                <span key={idx} className="rbac-verb-tag" style={{ color: VERB_COLORS[v] || '#94a3b8', borderColor: 'color-mix(in srgb, currentColor 25.1%, transparent)' }}>
                                   {v}
                                 </span>
                               ))}
@@ -658,7 +658,7 @@ export default function RbacVisualizer({ isOpen, onClose }) {
                           </div>
                           <div className="rbac-perm-verbs">
                             {perm.verbs.map((v, idx) => (
-                              <span key={idx} className="rbac-verb-tag" style={{ color: VERB_COLORS[v] || '#94a3b8', borderColor: (VERB_COLORS[v] || '#94a3b8') + '40' }}>
+                              <span key={idx} className="rbac-verb-tag" style={{ color: VERB_COLORS[v] || '#94a3b8', borderColor: 'color-mix(in srgb, currentColor 25.1%, transparent)' }}>
                                 {v}
                               </span>
                             ))}
@@ -710,15 +710,15 @@ export default function RbacVisualizer({ isOpen, onClose }) {
               <>
                 {/* Layer labels */}
                 <div className="rbac-layer-labels">
-                  <span className="rbac-layer-label" style={{ color: '#6366f1' }}>
+                  <span className="rbac-layer-label" style={{ color: 'var(--hud-cyan, #6366f1)' }}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                     Subjects
                   </span>
-                  <span className="rbac-layer-label" style={{ color: '#f59e0b' }}>
+                  <span className="rbac-layer-label" style={{ color: 'var(--hud-warn, #f59e0b)' }}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" /></svg>
                     Bindings
                   </span>
-                  <span className="rbac-layer-label" style={{ color: '#10b981' }}>
+                  <span className="rbac-layer-label" style={{ color: 'var(--hud-text, #10b981)' }}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
                     Roles
                   </span>
@@ -776,7 +776,7 @@ export default function RbacVisualizer({ isOpen, onClose }) {
                           opacity={dimmed ? 0.1 : isHL ? 1 : 0.35}
                           markerEnd={isHL ? 'url(#rbac-arrow-hl)' : 'url(#rbac-arrow)'}
                           filter={isHL ? 'url(#rbac-glow)' : 'none'}
-                          className="rbac-edge"
+                          className="rbac-edge" data-highlighted={isHL}
                         />
                       );
                     })}
@@ -807,8 +807,10 @@ export default function RbacVisualizer({ isOpen, onClose }) {
                             x={pos.x} y={pos.y}
                             width={pos.w} height={pos.h}
                             rx="10"
-                            fill={isSelected ? `${color}25` : isHover ? `${color}15` : '#12122a'}
-                            stroke={isSelected ? color : isHover ? color : `${color}50`}
+                            fill={isSelected || isHover ? color : '#12122a'}
+                            fillOpacity={isSelected ? 37 / 255 : isHover ? 21 / 255 : 1}
+                            stroke={color}
+                            strokeOpacity={isSelected || isHover ? 1 : 80 / 255}
                             strokeWidth={isSelected ? 2 : isHover ? 1.5 : 1}
                           />
                           {/* Color bar */}
@@ -829,7 +831,7 @@ export default function RbacVisualizer({ isOpen, onClose }) {
                           )}
                           {/* Missing indicator */}
                           {node.missing && (
-                            <text x={pos.x + pos.w - 12} y={pos.y + 16} fill="#f87171" fontSize="12" fontWeight="700">?</text>
+                            <text x={pos.x + pos.w - 12} y={pos.y + 16} fill="var(--hud-crit, #f87171)" fontSize="12" fontWeight="700">?</text>
                           )}
                         </g>
                       );

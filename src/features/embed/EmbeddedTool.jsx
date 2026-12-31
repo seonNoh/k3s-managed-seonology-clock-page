@@ -1,7 +1,7 @@
-import { Suspense, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 
 import LoadingProgress from '../../components/LoadingProgress.jsx';
-import { getWebTool } from '../tool-launcher/toolRegistry.web.js';
+import { getLoadedWebToolComponent, getWebTool } from '../tool-launcher/toolRegistry.web.js';
 import {
   EMBED_READY_EVENT,
   EMBED_THEME_EVENT,
@@ -19,6 +19,61 @@ import './embed-tools-infra.css';
 
 // The embedding window owns the close control, so the tool's own close action is inert.
 const noop = () => {};
+
+function ToolError({ message, onRetry, canReload = false }) {
+  const [dismissed, setDismissed] = useState(false);
+  // Only dismiss this notice. The embedding console owns the window.
+  if (dismissed) {
+    return (
+      <button className="embed-error-reopen" type="button" onClick={() => setDismissed(false)}>
+        오류 안내 다시 보기
+      </button>
+    );
+  }
+
+  return (
+    <div className="embed-error-scroll">
+      <section className="embed-error">
+        <h1 className={onRetry ? 'embed-tool-failed' : 'embed-tool-missing'} role="alert">{message}</h1>
+        {onRetry && <button type="button" onClick={onRetry}>다시 시도</button>}
+        {canReload && <button type="button" onClick={() => window.location.reload()}>페이지 새로고침</button>}
+        <button type="button" onClick={() => setDismissed(true)}>닫기</button>
+      </section>
+    </div>
+  );
+}
+
+class ToolErrorBoundary extends Component {
+  state = { failed: false, Tool: this.props.tool.component };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  retry = () => {
+    // React.lazy remembers the rejection. Let the registry choose the retry URL.
+    this.setState({ failed: false, Tool: lazy(this.props.tool.load) });
+  };
+
+  render() {
+    const { tool } = this.props;
+    const { failed, Tool } = this.state;
+    if (failed) {
+      const loadFailed = !getLoadedWebToolComponent(tool.id);
+      const message = loadFailed
+        ? '도구를 불러오지 못했습니다.'
+        : '도구 실행 중 오류가 발생했습니다.';
+      return <ToolError message={message} onRetry={this.retry} canReload={loadFailed} />;
+    }
+    return (
+      <div className="embed-tool-host">
+        <Suspense fallback={<div className="embed-tool-loading"><LoadingProgress label={`${tool.name} 도구를 불러오는 중입니다.`} compact /></div>}>
+          <Tool isOpen onClose={noop} {...(tool.props ?? {})} />
+        </Suspense>
+      </div>
+    );
+  }
+}
 
 function usePreferredColorMode() {
   return useSyncExternalStore(
@@ -114,13 +169,9 @@ function EmbeddedTool({ toolId }) {
       data-hud-spectrum={effectiveTheme.hudSpectrum}
     >
       {tool ? (
-        <div className="embed-tool-host">
-          <Suspense fallback={<div className="embed-tool-loading"><LoadingProgress label={`${tool.name} 도구를 불러오는 중입니다.`} compact /></div>}>
-            <tool.component isOpen onClose={noop} {...(tool.props ?? {})} />
-          </Suspense>
-        </div>
+        <ToolErrorBoundary key={tool.id} tool={tool} />
       ) : (
-        <p className="embed-tool-missing" role="alert">도구를 찾을 수 없습니다: {toolId}</p>
+        <ToolError key={toolId} message={`도구를 찾을 수 없습니다: ${toolId}`} />
       )}
     </div>
   );

@@ -10,8 +10,8 @@ function DonutChart({ value, size = 60, stroke = 5, color = '#6366f1' }) {
   const circ = 2 * Math.PI * r;
   const pct = Math.min(Math.max(value, 0), 100);
   const offset = circ - (pct / 100) * circ;
-  const bg = pct > 80 ? 'rgba(239,68,68,0.15)' : 'rgba(255,255,255,0.04)';
-  const fg = pct > 90 ? '#ef4444' : pct > 70 ? '#f59e0b' : color;
+  const bg = pct > 80 ? 'var(--hud-border, rgba(239,68,68,0.15))' : 'rgba(255,255,255,0.04)';
+  const fg = pct > 90 ? 'var(--hud-crit, #ef4444)' : pct > 70 ? 'var(--hud-warn, #f59e0b)' : color;
   return (
     <svg width={size} height={size} className="infra-donut">
       <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={bg} strokeWidth={stroke} />
@@ -184,11 +184,11 @@ function InfraDashboard({ isOpen, onClose }) {
                               <span className="infra-chart-label">CPU</span>
                             </div>
                             <div className="infra-chart-item">
-                              <DonutChart value={memPct} size={52} stroke={4} color="#8b5cf6" />
+                              <DonutChart value={memPct} size={52} stroke={4} color="var(--hud-mist, #8b5cf6)" />
                               <span className="infra-chart-label">MEM</span>
                             </div>
                             <div className="infra-chart-item">
-                              <DonutChart value={diskPct} size={52} stroke={4} color="#06b6d4" />
+                              <DonutChart value={diskPct} size={52} stroke={4} color="var(--hud-series-3, #06b6d4)" />
                               <span className="infra-chart-label">DISK</span>
                             </div>
                           </div>
@@ -262,7 +262,7 @@ function InfraDashboard({ isOpen, onClose }) {
                       <span className="infra-chart-label">CPU</span>
                     </div>
                     <div className="infra-chart-item">
-                      <DonutChart value={nas.memory?.total ? (nas.memory.used / nas.memory.total * 100) : 0} size={70} stroke={5} color="#8b5cf6" />
+                      <DonutChart value={nas.memory?.total ? (nas.memory.used / nas.memory.total * 100) : 0} size={70} stroke={5} color="var(--hud-mist, #8b5cf6)" />
                       <span className="infra-chart-label">RAM {formatBytes(nas.memory?.used * 1024)} / {formatBytes(nas.memory?.total * 1024)}</span>
                     </div>
                   </div>

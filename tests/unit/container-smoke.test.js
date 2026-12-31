@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
+import './nginx-http.node.mjs'
+
 import * as containerSmoke from '../../scripts/container-smoke.mjs'
 import { createApiShutdownCommand, createBuildArgs, createReadonlyRuntimeArgs, createRecoveryCliImageCheckCommand, normalizeCommandOutput, verifyAppVersion } from '../../scripts/container-smoke.mjs'
 
@@ -148,6 +150,17 @@ test('API 종료 명령은 pidof의 임시 다중 결과에서 실제 server pro
   assert.match(command, /\/proc\/\$pid\/cmdline/)
   assert.match(command, /\/app\/api\/server\.js/)
   assert.doesNotMatch(command, /kill -TERM "\$\(pidof node\)"/)
+})
+
+test('nginx scopes custom error pages to Board document requests', () => {
+  const nginx = readFileSync(new URL('../../nginx.conf', import.meta.url), 'utf8')
+  for (const prefix of ['location / {', 'location = /index.html {', 'location ~* ']) {
+    const location = nginx.split(prefix)[1]?.split('\n    }')[0] ?? ''
+    const handler = location.match(/if \(\$board_document\) \{([^}]+)\}/)?.[1] ?? ''
+    assert.match(handler, /error_page 404 \/errors\/404\.html;/)
+    assert.match(handler, /error_page 500 502 503 504 \/errors\/50x\.html;/)
+    assert.doesNotMatch(handler, /add_header/)
+  }
 })
 
 test('nginx upload routes preserve the API 11 GiB streaming contract with bounded multipart overhead', () => {

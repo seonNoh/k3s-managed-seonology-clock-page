@@ -17,6 +17,10 @@ const TOOL_SURFACE = '.embed-tool-host > [class$="-overlay"] > :is([class$="-mod
 const GUTTER = 16;
 const VIEWPORT = { width: 1024, height: 720 };
 
+if (process.env.EMBED_PREVIEW_PORT) {
+  test.use({ baseURL: `http://127.0.0.1:${Number(process.env.EMBED_PREVIEW_PORT)}` });
+}
+
 // Keep the run hermetic: the dev server has no API backend, and tools must not reach the network.
 async function isolateNetwork(page) {
   await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
@@ -63,8 +67,86 @@ test('embed mode reports an unknown tool id in one line', async ({ page }) => {
   await page.goto('/?embed=1&tool=does-not-exist');
 
   await expect(page.getByRole('alert')).toHaveText('도구를 찾을 수 없습니다: does-not-exist');
+  await expect(page.getByRole('button', { name: '페이지 새로고침' })).toHaveCount(0);
   await expect(page.locator('.embed-tool-host')).toHaveCount(0);
   await expectNoDashboardChrome(page);
+});
+
+const jsonModule = /\/JsonFormatter(?:\.jsx|-[\w-]+\.js)(?:\?|$)/;
+
+async function openWithMissingChunk(page) {
+  const documents = [];
+  const scripts = [];
+  page.on('request', (request) => {
+    if (request.isNavigationRequest()) documents.push(request.url());
+  });
+  page.on('response', (response) => {
+    // Exclude the production forward-auth probe, which fetches the same path.
+    if (response.request().resourceType() === 'script' && jsonModule.test(response.url())) {
+      scripts.push(response.status());
+    }
+  });
+  await page.route(jsonModule, (route) => route.fulfill({ status: 404, body: 'Not found' }));
+  await page.goto('/?embed=1&tool=json&uiTheme=hud');
+  const alert = page.getByRole('alert');
+  await expect(alert).toHaveText('도구를 불러오지 못했습니다.');
+  expect(scripts).toEqual([404]);
+  return { documents, scripts, alert, url: page.url() };
+}
+
+test('retry fetches the restored tool chunk without reloading the document', async ({ page }) => {
+  const { documents, scripts, url } = await openWithMissingChunk(page);
+  await page.unroute(jsonModule);
+  await page.getByRole('button', { name: '다시 시도' }).click();
+  await expect(page.locator('.jf-modal')).toBeVisible();
+  expect(scripts).toEqual([404, 200]);
+  expect(documents).toEqual([url]);
+});
+
+test('a persistent tool chunk 404 can be recovered by reloading the document', async ({ page }) => {
+  const { documents, scripts, alert, url } = await openWithMissingChunk(page);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const previousAlert = await alert.elementHandle();
+    await page.getByRole('button', { name: '다시 시도' }).click();
+    await previousAlert.waitForElementState('hidden');
+    await expect(alert).toHaveText('도구를 불러오지 못했습니다.');
+  }
+  expect(scripts).toEqual([404, 404, 404]);
+  expect(documents).toEqual([url]);
+
+  await page.unroute(jsonModule);
+  await expect(page.getByRole('button', { name: '페이지 새로고침' })).toBeVisible();
+  await page.getByRole('button', { name: '페이지 새로고침' }).click();
+  await expect(page.locator('.jf-modal')).toBeVisible();
+  expect(scripts).toEqual([404, 404, 404, 200]);
+  expect(documents).toEqual([url, url]);
+});
+
+test('a tool render error offers a retry without a document reload', async ({ page }) => {
+  await page.route(jsonModule, (route) => route.fulfill({
+    contentType: 'text/javascript',
+    body: 'export default function BrokenTool() { throw new Error("render failed"); }',
+  }));
+  await page.goto('/?embed=1&tool=json');
+  await expect(page.getByRole('alert')).toHaveText('도구 실행 중 오류가 발생했습니다.');
+  await expect(page.getByRole('button', { name: '다시 시도' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '페이지 새로고침' })).toHaveCount(0);
+});
+
+test('HUD loads P08 proportional and mono faces from the same font', async ({ page }) => {
+  await page.goto('/?embed=1&tool=json&uiTheme=hud&hudSpectrum=vector&locale=ko');
+  await expect(page.locator('.jf-modal')).toBeVisible();
+  await expect(page.locator('.jf-modal')).toHaveCSS('font-family', /Seonology Hangul P08/);
+  await expect(page.locator('.jf-textarea')).toHaveCSS('font-family', /Seonology Hangul Mono P08/);
+  const result = await page.evaluate(async () => {
+    const fonts = await Promise.all(['Seonology Hangul P08', 'Seonology Hangul Mono P08'].map(
+      (family) => document.fonts.load(`530 16px "${family}"`, '한글'),
+    ));
+    const resources = performance.getEntriesByType('resource').filter((entry) =>
+      new URL(entry.name).pathname.endsWith('/seonology-hangul.woff2'));
+    return { loaded: fonts.map(([face]) => face?.status), files: resources.length };
+  });
+  expect(result).toEqual({ loaded: ['loaded', 'loaded'], files: 1 });
 });
 
 test('embed background follows prefers-color-scheme', async ({ page }) => {

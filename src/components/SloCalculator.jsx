@@ -77,10 +77,10 @@ function getNines(pct) {
 }
 
 function getTierColor(pct) {
-  if (pct >= 99.99) return '#10b981';
-  if (pct >= 99.9) return '#3b82f6';
-  if (pct >= 99) return '#f59e0b';
-  return '#ef4444';
+  if (pct >= 99.99) return 'var(--hud-cyan, #10b981)';
+  if (pct >= 99.9) return 'var(--hud-mist, #3b82f6)';
+  if (pct >= 99) return 'var(--hud-warn, #f59e0b)';
+  return 'var(--hud-crit, #ef4444)';
 }
 
 // ── Composite SLO (multi-dependency) ──

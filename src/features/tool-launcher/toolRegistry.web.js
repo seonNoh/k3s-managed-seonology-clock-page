@@ -1,37 +1,75 @@
 import { lazy } from 'react';
 import { createToolRegistry, toolsForSurface } from '@seonology/toolkit-core/catalog';
 
+import { protectedAssetImport } from '../../api/forwardAuth.js';
+
+let retrySequence = 0;
+
+// Only accept this tool's same-origin entry, never a dependency or an arbitrary error URL.
+function failedEntryUrl(name, error) {
+  if (!(error instanceof TypeError)) return null;
+  const match = error.message.match(
+    /^(?:Failed to fetch dynamically imported module|error loading dynamically imported module): (https?:\/\/\S+)$/i,
+  );
+  if (!match?.[1].startsWith(`${window.location.origin}/`)) return null;
+  const url = new URL(match[1]);
+  const entry = import.meta.env.PROD
+    ? new RegExp(`^/assets/${name}-[\\w-]+\\.js$`)
+    : new RegExp(`^/src/(?:components|features/clipboard)/${name}\\.jsx$`);
+  return entry.test(url.pathname) ? url.href : null;
+}
+
+// Keep the literal imports below so Vite still emits each tool and preloads its CSS.
+function toolLoader(name, load) {
+  let retryUrl;
+  return () => {
+    if (retryUrl) {
+      // Each attempt, including a forward-auth recovery, needs a fresh module map key.
+      return protectedAssetImport(() => {
+        const url = new URL(retryUrl);
+        url.searchParams.set('tool-retry', String(++retrySequence));
+        return import(/* @vite-ignore */ url.href);
+      }, retryUrl);
+    }
+
+    return load().catch((error) => {
+      retryUrl = failedEntryUrl(name, error);
+      throw error;
+    });
+  };
+}
+
 const WEB_TOOL_LOADERS = {
-  notes: () => import('../../components/NotesPanel.jsx'),
-  chat: () => import('../../components/ChatPanel.jsx'),
-  markdown: () => import('../../components/MarkdownPreview.jsx'),
-  unit: () => import('../../components/UnitConverter.jsx'),
-  base64: () => import('../../components/Base64Tool.jsx'),
-  json: () => import('../../components/JsonFormatter.jsx'),
-  ip: () => import('../../components/IpLookup.jsx'),
-  password: () => import('../../components/PasswordGenerator.jsx'),
-  color: () => import('../../components/ColorPicker.jsx'),
-  cron: () => import('../../components/CronEditor.jsx'),
-  subnet: () => import('../../components/SubnetVisualizer.jsx'),
-  slo: () => import('../../components/SloCalculator.jsx'),
-  cicd: () => import('../../components/CiCdVisualizer.jsx'),
-  excel: () => import('../../components/ExcelToMarkdown.jsx'),
-  rbac: () => import('../../components/RbacVisualizer.jsx'),
-  terraform: () => import('../../components/TerraformParser.jsx'),
-  gl2gh: () => import('../../components/GitlabToGithub.jsx'),
-  archicon: () => import('../../components/ArchIconSearch.jsx'),
-  speedtest: () => import('../../components/SpeedTest.jsx'),
-  regex: () => import('../../components/RegexTester.jsx'),
-  epoch: () => import('../../components/EpochConverter.jsx'),
-  textcounter: () => import('../../components/TextCounter.jsx'),
-  dns: () => import('../../components/DnsLookup.jsx'),
-  mermaid: () => import('../../components/MermaidEditor.jsx'),
-  infra: () => import('../../components/InfraDashboard.jsx'),
-  repos: () => import('../../components/RepoCatalog.jsx'),
-  nas: () => import('../../components/NasBrowser.jsx'),
-  gdrive: () => import('../../components/CloudBrowser.jsx'),
-  onedrive: () => import('../../components/CloudBrowser.jsx'),
-  clipboard: () => import('../clipboard/ClipboardImagesPanel.jsx'),
+  notes: toolLoader('NotesPanel', () => import('../../components/NotesPanel.jsx')),
+  chat: toolLoader('ChatPanel', () => import('../../components/ChatPanel.jsx')),
+  markdown: toolLoader('MarkdownPreview', () => import('../../components/MarkdownPreview.jsx')),
+  unit: toolLoader('UnitConverter', () => import('../../components/UnitConverter.jsx')),
+  base64: toolLoader('Base64Tool', () => import('../../components/Base64Tool.jsx')),
+  json: toolLoader('JsonFormatter', () => import('../../components/JsonFormatter.jsx')),
+  ip: toolLoader('IpLookup', () => import('../../components/IpLookup.jsx')),
+  password: toolLoader('PasswordGenerator', () => import('../../components/PasswordGenerator.jsx')),
+  color: toolLoader('ColorPicker', () => import('../../components/ColorPicker.jsx')),
+  cron: toolLoader('CronEditor', () => import('../../components/CronEditor.jsx')),
+  subnet: toolLoader('SubnetVisualizer', () => import('../../components/SubnetVisualizer.jsx')),
+  slo: toolLoader('SloCalculator', () => import('../../components/SloCalculator.jsx')),
+  cicd: toolLoader('CiCdVisualizer', () => import('../../components/CiCdVisualizer.jsx')),
+  excel: toolLoader('ExcelToMarkdown', () => import('../../components/ExcelToMarkdown.jsx')),
+  rbac: toolLoader('RbacVisualizer', () => import('../../components/RbacVisualizer.jsx')),
+  terraform: toolLoader('TerraformParser', () => import('../../components/TerraformParser.jsx')),
+  gl2gh: toolLoader('GitlabToGithub', () => import('../../components/GitlabToGithub.jsx')),
+  archicon: toolLoader('ArchIconSearch', () => import('../../components/ArchIconSearch.jsx')),
+  speedtest: toolLoader('SpeedTest', () => import('../../components/SpeedTest.jsx')),
+  regex: toolLoader('RegexTester', () => import('../../components/RegexTester.jsx')),
+  epoch: toolLoader('EpochConverter', () => import('../../components/EpochConverter.jsx')),
+  textcounter: toolLoader('TextCounter', () => import('../../components/TextCounter.jsx')),
+  dns: toolLoader('DnsLookup', () => import('../../components/DnsLookup.jsx')),
+  mermaid: toolLoader('MermaidEditor', () => import('../../components/MermaidEditor.jsx')),
+  infra: toolLoader('InfraDashboard', () => import('../../components/InfraDashboard.jsx')),
+  repos: toolLoader('RepoCatalog', () => import('../../components/RepoCatalog.jsx')),
+  nas: toolLoader('NasBrowser', () => import('../../components/NasBrowser.jsx')),
+  gdrive: toolLoader('CloudBrowser', () => import('../../components/CloudBrowser.jsx')),
+  onedrive: toolLoader('CloudBrowser', () => import('../../components/CloudBrowser.jsx')),
+  clipboard: toolLoader('ClipboardImagesPanel', () => import('../clipboard/ClipboardImagesPanel.jsx')),
 };
 
 const WEB_TOOL_MODULES = new Map();

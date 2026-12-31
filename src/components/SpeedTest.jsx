@@ -15,7 +15,7 @@ function SpeedGraph({ data, color, height = 40 }) {
   const fillPoints = `0,${height} ${points} 100,${height}`;
   return (
     <svg className="speed-graph-svg" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none">
-      <polygon points={fillPoints} fill={`${color}15`} />
+      <polygon points={fillPoints} fill={color} fillOpacity={21 / 255} />
       <polyline points={points} fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -307,10 +307,10 @@ function SpeedTest({ isOpen, onClose }) {
   const dashOffset = gaugeCircumference * (1 - ratio);
 
   const getGaugeColor = (speed) => {
-    if (speed >= 100) return '#22c55e';
-    if (speed >= 50) return '#6366f1';
-    if (speed >= 20) return '#eab308';
-    return '#ef4444';
+    if (speed >= 100) return 'var(--hud-cyan, #22c55e)';
+    if (speed >= 50) return 'var(--hud-mist, #6366f1)';
+    if (speed >= 20) return 'var(--hud-warn, #eab308)';
+    return 'var(--hud-crit, #ef4444)';
   };
 
   if (!isOpen) return null;
@@ -393,7 +393,7 @@ function SpeedTest({ isOpen, onClose }) {
                     <span className="speed-graph-title">{'\u2193'} Download</span>
                     <span className="speed-graph-range">{dlMin} \u2013 {dlPeak} Mbps</span>
                   </div>
-                  <SpeedGraph data={dlGraph} color="#6366f1" />
+                  <SpeedGraph data={dlGraph} color="var(--hud-mist, #6366f1)" />
                 </div>
               )}
               {ulGraph.length > 2 && (
@@ -402,7 +402,7 @@ function SpeedTest({ isOpen, onClose }) {
                     <span className="speed-graph-title">{'\u2191'} Upload</span>
                     <span className="speed-graph-range">{ulMin} \u2013 {ulPeak} Mbps</span>
                   </div>
-                  <SpeedGraph data={ulGraph} color="#22c55e" />
+                  <SpeedGraph data={ulGraph} color="var(--hud-cyan, #22c55e)" />
                 </div>
               )}
             </div>

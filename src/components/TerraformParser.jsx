@@ -235,14 +235,14 @@ function parseTfState(jsonText) {
    ═══════════════════════════════════════════════ */
 
 const TYPE_CATEGORIES = {
-  compute: { match: /instance|lambda|function|ecs|eks|container|fargate/, color: '#f97316', label: 'Compute' },
-  network: { match: /vpc|subnet|security_group|route|internet_gateway|nat|elb|lb|alb|nlb/, color: '#3b82f6', label: 'Network' },
-  storage: { match: /s3|bucket|ebs|volume|efs/, color: '#8b5cf6', label: 'Storage' },
-  database: { match: /db_instance|rds|dynamodb|elasticache|redis/, color: '#10b981', label: 'Database' },
-  iam: { match: /iam|role|policy|user|group/, color: '#f59e0b', label: 'IAM' },
-  dns: { match: /route53|dns|record|zone/, color: '#06b6d4', label: 'DNS' },
-  monitoring: { match: /cloudwatch|alarm|metric|log_group/, color: '#ec4899', label: 'Monitoring' },
-  data: { match: /^data\./, color: '#64748b', label: 'Data Source' },
+  compute: { match: /instance|lambda|function|ecs|eks|container|fargate/, color: 'var(--hud-crit, #f97316)', label: 'Compute' },
+  network: { match: /vpc|subnet|security_group|route|internet_gateway|nat|elb|lb|alb|nlb/, color: 'var(--hud-cyan, #3b82f6)', label: 'Network' },
+  storage: { match: /s3|bucket|ebs|volume|efs/, color: 'var(--hud-mist, #8b5cf6)', label: 'Storage' },
+  database: { match: /db_instance|rds|dynamodb|elasticache|redis/, color: 'var(--hud-text, #10b981)', label: 'Database' },
+  iam: { match: /iam|role|policy|user|group/, color: 'var(--hud-warn, #f59e0b)', label: 'IAM' },
+  dns: { match: /route53|dns|record|zone/, color: 'var(--hud-series-3, #06b6d4)', label: 'DNS' },
+  monitoring: { match: /cloudwatch|alarm|metric|log_group/, color: 'var(--hud-sub, #ec4899)', label: 'Monitoring' },
+  data: { match: /^data\./, color: 'var(--hud-muted, #64748b)', label: 'Data Source' },
 };
 
 function getCategory(resource) {
@@ -251,7 +251,7 @@ function getCategory(resource) {
   for (const [, cat] of Object.entries(TYPE_CATEGORIES)) {
     if (cat.match.test(t)) return cat;
   }
-  return { color: '#94a3b8', label: 'Other' };
+  return { color: 'var(--hud-ice, #94a3b8)', label: 'Other' };
 }
 
 /* ═══════════════════════════════════════════════
@@ -424,7 +424,7 @@ export default function TerraformParser({ isOpen, onClose }) {
             {parsed && Object.keys(categoryStats).length > 0 && (
               <div className="tfp-cat-stats">
                 {Object.entries(categoryStats).map(([label, count]) => {
-                  const cat = Object.values(TYPE_CATEGORIES).find(c => c.label === label) || { color: '#94a3b8' };
+                  const cat = Object.values(TYPE_CATEGORIES).find(c => c.label === label) || { color: 'var(--hud-ice, #94a3b8)' };
                   return (
                     <button
                       key={label}
@@ -634,8 +634,10 @@ export default function TerraformParser({ isOpen, onClose }) {
                                 x={pos.x} y={pos.y}
                                 width={pos.w} height={pos.h}
                                 rx="8"
-                                fill={selectedResource === n.id ? `${cat.color}20` : '#12122a'}
-                                stroke={selectedResource === n.id ? cat.color : `${cat.color}50`}
+                                fill={selectedResource === n.id ? cat.color : '#12122a'}
+                                fillOpacity={selectedResource === n.id ? 32 / 255 : 1}
+                                stroke={cat.color}
+                                strokeOpacity={selectedResource === n.id ? 1 : 80 / 255}
                                 strokeWidth={selectedResource === n.id ? 1.5 : 0.8}
                               />
                               <rect x={pos.x} y={pos.y} width="3" height={pos.h} rx="1.5" fill={cat.color} opacity="0.7" />

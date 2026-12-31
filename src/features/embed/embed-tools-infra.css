@@ -542,7 +542,7 @@
 }
 
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .subnet-viz-block-label {
-  color: #ffffff;
+  color: var(--hud-abyss, #ffffff);
   font-family: var(--embed-font-system) !important;
   font-size: 0.65rem !important;
 }
@@ -1286,9 +1286,58 @@
   border-radius: var(--embed-radius-sm);
 }
 
+/* SVG fills require solid paint. The panel gradient is for HTML only. */
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(.cicd-graph-svg, .rbac-graph-svg, .tfp-graph-svg) {
+  --graph-active: var(--hud-mist);
+  --graph-node: var(--hud-panel);
+  background: var(--hud-abyss);
+  font-family: var(--embed-font-system);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(.cicd-node, .rbac-node, .tfp-graph-node) > rect:first-child {
+  rx: 0;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(.cicd-node, .rbac-node, .tfp-graph-node) text {
+  font-family: var(--embed-font-mono);
+  letter-spacing: normal;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(.cicd-edge, .rbac-edge)[data-highlighted="true"] {
+  stroke: var(--graph-active);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .tfp-graph-svg path[marker-end],
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(.cicd-graph-svg, .rbac-graph-svg, .tfp-graph-svg) marker polygon {
+  opacity: 1;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(.cicd-graph-svg, .rbac-graph-svg, .tfp-graph-svg) text:is([font-size="10"], [font-size="11"]),
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .rbac-node text[font-size="9"] {
+  font-size: 12px;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(.cicd-editor-toolbar, .rbac-editor-toolbar, .tfp-editor-toolbar, .rbac-toolbar-actions, .tfp-toolbar-actions) {
+  flex-wrap: wrap;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .cicd-editor-label {
+  overflow-wrap: anywhere;
+  flex-basis: auto;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .cicd-node [fill="#f59e0b"] {
+  fill: var(--hud-warn);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .cicd-node [fill="#f97316"] {
+  fill: var(--hud-crit);
+}
+
 /* CI/CD SVG graph node/edge overrides */
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-node rect[fill="#1a1a2e"] {
-  fill: var(--embed-panel);
+  fill: var(--graph-node, var(--embed-panel));
 }
 
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-node text[fill="#e2e8f0"],
@@ -1316,7 +1365,7 @@
 }
 
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-graph-svg marker#arrow-hover polygon {
-  fill: var(--embed-accent);
+  fill: var(--graph-active, var(--embed-accent));
 }
 
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .cicd-node:hover rect:first-child {
@@ -1770,7 +1819,7 @@
 
 /* RBAC SVG graph node/edge overrides */
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-node rect[fill="#12122a"] {
-  fill: var(--embed-panel);
+  fill: var(--graph-node, var(--embed-panel));
 }
 
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-node text[fill="#e2e8f0"],
@@ -1793,7 +1842,7 @@
 }
 
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-graph-svg marker#rbac-arrow-hl polygon {
-  fill: var(--embed-accent);
+  fill: var(--graph-active, var(--embed-accent));
 }
 
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .rbac-legend {
@@ -2072,7 +2121,7 @@
 
 /* Terraform SVG graph overrides */
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-graph-node rect[fill="#12122a"] {
-  fill: var(--embed-panel);
+  fill: var(--graph-node, var(--embed-panel));
 }
 
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .tfp-graph-node text {
@@ -3236,6 +3285,38 @@
   border-bottom-color: var(--hud-border, var(--embed-border)) !important;
 }
 
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .subnet-viz-block {
+  opacity: 1;
+  border-right-color: var(--hud-abyss);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .subnet-viz-block-label {
+  text-shadow: none;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .slo-sli-types {
+  flex-wrap: wrap;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .slo-budget-bar-downtime {
+  min-width: 2px;
+  opacity: 1;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .slo-budget-bar-uptime {
+  background: var(--hud-cobalt);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(.slo-budget-value, .slo-budget-bar-labels, .infra-sum-val, .infra-node-detail) {
+  font-family: var(--embed-font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .infra-donut-text {
+  font-size: 12px;
+  letter-spacing: normal;
+}
+
 :root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(
   .cicd-textarea,
   .e2m-textarea,
@@ -3268,7 +3349,7 @@
   .infra-tab.active,
   .repocat-tab.active
 ) {
-  box-shadow: var(--hud-glow-soft, none);
+  box-shadow: 0 0 8px var(--hud-glow-soft);
 }
 
 

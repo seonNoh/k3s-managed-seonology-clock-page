@@ -23,8 +23,8 @@
 }
 
 @font-face {
-  font-family: 'Seonology Hangul';
-  src: url('/fonts/seonology/seonology-hangul.woff2') format('woff2');
+  font-family: 'Seonology Hangul P08';
+  src: url('/fonts/seonology/seonology-hangul.woff2?v=9a09f78f9400') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -32,8 +32,8 @@
 }
 
 @font-face {
-  font-family: 'Seonology Hangul Mono';
-  src: url('/fonts/seonology/seonology-hangul.woff2') format('woff2');
+  font-family: 'Seonology Hangul Mono P08';
+  src: url('/fonts/seonology/seonology-hangul.woff2?v=9a09f78f9400') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-feature-settings: 'MONO' 1;

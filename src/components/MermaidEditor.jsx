@@ -98,7 +98,7 @@ function resolveMermaidConfig() {
   }
 
   if (dataset.uiTheme === 'hud') {
-    const hudFont = "'Seonology Sans', 'Seonology Hangul', system-ui, sans-serif";
+    const hudFont = "'Seonology Sans', 'Seonology Hangul P08', 'Seonology Japanese', 'Seonology Kanji', sans-serif";
     if (dataset.hudSpectrum === 'phosphor') {
       return {
         startOnLoad: false,

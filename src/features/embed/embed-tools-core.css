@@ -1466,13 +1466,13 @@
   color: var(--embed-accent);
 }
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-string {
-  color: #86efac;
+  color: var(--hud-mist, #86efac);
 }
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-number {
-  color: #fcd34d;
+  color: var(--hud-warn, #fcd34d);
 }
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-boolean {
-  color: #c4b5fd;
+  color: var(--hud-series-3, #c4b5fd);
 }
 :root[data-embed="tool"] body .embed-shell .embed-tool-host .jf-null {
   color: var(--embed-danger);
@@ -3756,7 +3756,7 @@
   .nb-btn-ok,
   .nb-connect-btn
 ):hover:not(:disabled) {
-  box-shadow: var(--hud-glow-soft, none);
+  box-shadow: 0 0 8px var(--hud-glow-soft);
 }
 
 :root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(
@@ -3767,7 +3767,16 @@
 }
 
 :root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .speed-gauge-fill {
-  filter: drop-shadow(0 0 8px var(--hud-cyan, var(--embed-accent)));
+  filter: drop-shadow(0 0 8px var(--hud-glow-soft));
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host .speed-progress-fill {
+  background: linear-gradient(90deg, var(--hud-cobalt), var(--hud-cyan));
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(.speed-gauge-number, .speed-stat-value, .speed-graph-range) {
+  color: var(--hud-mist);
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 
 /* ==========================================================================

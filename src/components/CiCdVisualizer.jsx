@@ -482,16 +482,16 @@ export default function CiCdVisualizer({ isOpen, onClose }) {
   }, []);
 
   const getJobColor = useCallback((job) => {
-    if (!job) return '#64748b';
-    if (job.when === 'manual') return '#f59e0b';
-    if (job.allowFailure) return '#f97316';
-    if (job.environment) return '#10b981';
-    return '#6366f1';
+    if (!job) return 'var(--hud-muted, #64748b)';
+    if (job.when === 'manual') return 'var(--hud-warn, #f59e0b)';
+    if (job.allowFailure) return 'var(--hud-crit, #f97316)';
+    if (job.environment) return 'var(--hud-cyan, #10b981)';
+    return 'var(--hud-mist, #6366f1)';
   }, []);
 
   const getStageColor = useCallback((idx) => {
     const colors = ['#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#f97316', '#eab308', '#22c55e', '#14b8a6'];
-    return colors[idx % colors.length];
+    return `var(--hud-series-${idx % 6 + 1}, ${colors[idx % colors.length]})`;
   }, []);
 
   if (!isOpen) return null;
@@ -822,7 +822,7 @@ export default function CiCdVisualizer({ isOpen, onClose }) {
                           strokeDasharray={parsed.jobs[edge.to]?.when === 'manual' ? '6 4' : 'none'}
                           opacity={hoveredJob && !isHighlighted ? 0.2 : isHighlighted ? 1 : 0.5}
                           markerEnd={isHighlighted ? 'url(#arrow-hover)' : 'url(#arrow)'}
-                          className="cicd-edge"
+                          className="cicd-edge" data-highlighted={isHighlighted}
                           filter={isHighlighted ? 'url(#glow)' : 'none'}
                         />
                       );
@@ -855,8 +855,10 @@ export default function CiCdVisualizer({ isOpen, onClose }) {
                               width={pos.w}
                               height={pos.h}
                               rx="10"
-                              fill={isSelected ? `${color}30` : isHover ? `${color}20` : '#1a1a2e'}
-                              stroke={isSelected ? color : isHover ? color : `${color}60`}
+                              fill={isSelected || isHover ? color : '#1a1a2e'}
+                              fillOpacity={isSelected ? 48 / 255 : isHover ? 32 / 255 : 1}
+                              stroke={color}
+                              strokeOpacity={isSelected || isHover ? 1 : 96 / 255}
                               strokeWidth={isSelected ? 2 : isHover ? 1.5 : 1}
                             />
                             {/* Color bar at left */}
@@ -944,16 +946,16 @@ export default function CiCdVisualizer({ isOpen, onClose }) {
                     <span>Manual gate</span>
                   </div>
                   <div className="cicd-legend-item">
-                    <span className="cicd-legend-dot" style={{ background: '#10b981' }} />
+                    <span className="cicd-legend-dot" style={{ background: 'var(--hud-cyan, #10b981)' }} />
                     <span>Environment</span>
                   </div>
                   <div className="cicd-legend-item">
-                    <span className="cicd-legend-dot" style={{ background: '#f59e0b' }} />
+                    <span className="cicd-legend-dot" style={{ background: 'var(--hud-warn, #f59e0b)' }} />
                     <span>Manual</span>
                   </div>
                   {parsed.type === 'gitlab' && (
                     <div className="cicd-legend-item">
-                      <span className="cicd-legend-dot" style={{ background: '#f97316' }} />
+                      <span className="cicd-legend-dot" style={{ background: 'var(--hud-crit, #f97316)' }} />
                       <span>Allow failure</span>
                     </div>
                   )}

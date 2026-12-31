@@ -151,7 +151,7 @@ export function createForwardAuthFetch(
     banner.setAttribute('role', 'alert');
     banner.setAttribute('aria-label', '로그인 만료 안내');
     banner.setAttribute('data-seonology-auth-banner', '');
-    banner.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:2147483647;box-sizing:border-box;padding:16px 20px;background:#fff4d6;color:#241a00;border-bottom:2px solid #805c00;font:14px/1.6 system-ui,sans-serif;box-shadow:0 2px 10px #0003;text-align:left;';
+    banner.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:2147483647;box-sizing:border-box;padding:16px 20px;max-height:100%;overflow:auto;background:radial-gradient(rgba(54,214,245,.09) 1px,transparent 1.2px) 0 0/3px 3px,#041326;color:#d5e2ea;border-bottom:1.5px solid rgba(54,214,245,.68);font:530 14px/1.6 var(--embed-font-system,sans-serif);letter-spacing:.004em;box-shadow:0 2px 10px #01040c;text-align:left;';
     const title = document.createElement('strong');
     title.textContent = '로그인이 만료되었습니다. 입력을 유지한 채 다시 로그인해 주세요.';
     banner.appendChild(title);
@@ -160,12 +160,12 @@ export function createForwardAuthFetch(
     banner.appendChild(status);
     const login = document.createElement('button');
     login.type = 'button'; login.textContent = '다시 로그인';
-    login.style.cssText = 'padding:8px 14px;margin:0 12px 0 0;background:#302300;color:white;border:1px solid #302300;border-radius:4px;font:inherit;cursor:pointer;';
+    login.style.cssText = 'padding:8px 14px;margin:0 12px 0 0;background:#00cfd1;color:#01040c;border:1px solid #00cfd1;border-radius:0;font:inherit;cursor:pointer;';
     login.addEventListener('click', openLogin);
     banner.appendChild(login);
     const reload = document.createElement('button');
     reload.type = 'button'; reload.textContent = '새로고침 (입력이 사라질 수 있음)';
-    reload.style.cssText = 'padding:8px 14px;background:white;color:#241a00;border:1px solid #805c00;border-radius:4px;font:inherit;cursor:pointer;';
+    reload.style.cssText = 'padding:8px 14px;background:#01040c;color:#d5e2ea;border:1px solid #86bde1;border-radius:0;font:inherit;cursor:pointer;';
     reload.addEventListener('click', () => browser.location.reload());
     banner.appendChild(reload);
     // Native modal dialogs occupy the browser top layer, above every body z-index.

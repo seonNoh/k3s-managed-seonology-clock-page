@@ -120,13 +120,23 @@ html:root[data-embed="tool"][data-ui-theme="hud"] {
   --embed-accent-deep: var(--hud-cyan-deep);
   --embed-accent-text: var(--hud-text);
   --embed-accent-soft: rgba(15, 118, 186, 0.24);
-  --embed-danger: #f87171;
-  --embed-warn: var(--hud-ice);
+  --hud-warn: #fcd34d;
+  --hud-crit: #f87171;
+  --hud-ko-wght: 530;
+  --hud-ko-track: 0.004em;
+  --hud-series-1: var(--hud-cyan);
+  --hud-series-2: var(--hud-mist);
+  --hud-series-3: color-mix(in srgb, var(--hud-cobalt) 68%, var(--hud-mist));
+  --hud-series-4: var(--hud-warn);
+  --hud-series-5: var(--hud-crit);
+  --hud-series-6: var(--hud-sub);
+  --embed-danger: var(--hud-crit);
+  --embed-warn: var(--hud-warn);
   --embed-ok: var(--hud-cyan);
-  --embed-radius: 2px;
-  --embed-radius-sm: 2px;
-  --embed-font-system: 'Seonology Sans', 'Seonology Hangul', 'Seonology Japanese', 'Seonology Kanji', system-ui, sans-serif;
-  --embed-font-mono: 'Seonology Mono', 'Seonology Hangul Mono', 'Seonology Japanese Mono', 'Seonology Kanji Mono', Menlo, monospace;
+  --embed-radius: 0;
+  --embed-radius-sm: 0;
+  --embed-font-system: 'Seonology Sans', 'Seonology Hangul P08', 'Seonology Japanese', 'Seonology Kanji', system-ui, sans-serif;
+  --embed-font-mono: 'Seonology Mono', 'Seonology Hangul Mono P08', 'Seonology Japanese Mono', 'Seonology Kanji Mono', Menlo, monospace;
   --embed-base-size: calc(16px * var(--ui-scale, 1));
   color-scheme: dark;
 }
@@ -173,6 +183,18 @@ html:root[data-embed="tool"][data-ui-theme="hud"][data-hud-glass="off"] {
 :root[data-embed="tool"][data-hud-motion="off"] *::after {
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] .embed-tool-host .loading-progress {
+  --loading-track: var(--hud-abyss);
+  --loading-line: var(--hud-border);
+  font-family: var(--embed-font-mono);
+  border-radius: 0;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host > .embed-tool-loading {
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 /* Root typography scale (beats index.css 18px and 719px media query 17px) */
@@ -227,13 +249,118 @@ html[data-embed="tool"] {
   place-items: center;
 }
 
-.embed-tool-missing {
-  margin: 0;
-  color: var(--embed-muted);
-  font-family: var(--embed-font-system);
-  font-size: 0.9rem;
-  font-weight: 500;
-  line-height: 1.5;
+/* One frame per surface. Keep scrolling, menus and keyboard focus outside the clip. */
+:root[data-embed="tool"] .embed-shell {
+  --embed-notch: polygon(
+    0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0,
+    calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px,
+    100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%,
+    12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px)
+  );
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] .embed-shell {
+  font-variant-numeric: tabular-nums slashed-zero;
+  background-image: radial-gradient(color-mix(in srgb, var(--hud-cyan) 14%, transparent) 1px, transparent 1.2px);
+  background-size: 3px 3px;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] .embed-shell:lang(ko) {
+  font-weight: var(--hud-ko-wght);
+  letter-spacing: var(--hud-ko-track);
+  word-break: keep-all;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] .embed-shell:lang(ko) :is(button, input, textarea, select, h1, h2, [role="tab"]) {
+  letter-spacing: var(--hud-ko-track);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] .embed-shell :is(input, textarea, select, button, code, pre) {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] .embed-tool-host {
+  position: relative;
+  isolation: isolate;
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] .embed-tool-host::before,
+:root[data-embed="tool"][data-ui-theme="hud"] .embed-tool-host::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: var(--embed-notch);
+  background: color-mix(in srgb, var(--hud-cyan) 68%, transparent);
+}
+
+:root[data-embed="tool"][data-ui-theme="hud"] .embed-tool-host::after {
+  inset: -10.5px;
+  background: var(--hud-navy);
+}
+
+:root[data-embed="tool"] .embed-error-scroll {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+:root[data-embed="tool"] .embed-error {
+  box-sizing: border-box;
+  width: min(100%, 36rem);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(20px, 5vw, 2rem);
+  background: rgba(54, 214, 245, 0.68);
+  clip-path: var(--embed-notch);
+  color: var(--hud-mist, #d5e2ea);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+:root[data-embed="tool"] .embed-error::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  clip-path: inherit;
+  background: radial-gradient(rgba(54, 214, 245, 0.09) 1px, transparent 1.2px) 0 0 / 3px 3px, var(--hud-navy, #041326);
+}
+
+:root[data-embed="tool"] .embed-error h1 {
+  color: inherit;
+  font: 530 1.1rem/1.5 var(--embed-font-system);
+  letter-spacing: 0.004em;
+  margin: 0 0 1rem;
+}
+
+:root[data-embed="tool"] :is(.embed-error button, .embed-error-reopen) {
+  padding: 8px 16px;
+  margin: 0 8px 8px 0;
+  border: 1px solid var(--hud-cyan, #00cfd1);
+  border-radius: 0;
+  background: var(--hud-abyss, #01040c);
+  color: var(--hud-mist, #d5e2ea);
+  cursor: pointer;
+  font: inherit;
+}
+
+:root[data-embed="tool"] .embed-error-reopen {
+  margin: auto;
+}
+
+:root[data-embed="tool"] .embed-error button:first-of-type,
+:root[data-embed="tool"] .embed-error button:hover {
+  color: var(--hud-abyss, #01040c);
+  background: var(--hud-cyan, #00cfd1);
+}
+
+:root[data-embed="tool"] :is(.embed-error button, .embed-error-reopen):focus-visible {
+  outline: 2px solid var(--hud-ice, #86bde1);
+  outline-offset: 3px;
 }
 
 /* Overlay: no backdrop, no fixed positioning, no viewport padding. */
@@ -338,7 +465,7 @@ html[data-embed="tool"] {
 }
 
 :root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host > * > :is([class$="-modal"], [class$="-panel"], [class$="-container"]) :is(h1, h2, [class$="-header-title"], .notes-title, .chat-title) {
-  letter-spacing: 0.03em;
+  letter-spacing: var(--hud-ko-track);
 }
 
 /* Form controls (beats modal-system.css forced max(1rem, 18px) and JetBrains Mono) */
@@ -346,6 +473,16 @@ html[data-embed="tool"] {
   font-family: var(--embed-font-system) !important;
   font-size: 0.92rem !important;
   border-radius: var(--embed-radius-sm) !important;
+}
+
+/* Keep tool-specific editor fonts above the generic controls rule. */
+:root[data-embed="tool"][data-ui-theme="hud"] body .embed-shell .embed-tool-host :is(
+  .md-textarea, .b64-textarea, .jf-textarea, .rx-textarea,
+  .cicd-textarea, .rbac-textarea, .tfp-textarea, .e2m-textarea, .gl2gh-textarea, .mm-textarea
+) {
+  font-family: var(--embed-font-mono) !important;
+  letter-spacing: normal;
+  word-break: normal;
 }
 
 /* Labels & hints (beats modal-system.css forced max(.88rem, 16px)) */

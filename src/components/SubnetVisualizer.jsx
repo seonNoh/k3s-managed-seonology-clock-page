@@ -144,7 +144,7 @@ function SubnetVisualizer({ isOpen, onClose }) {
       return {
         ...s,
         parsed,
-        color: SUBNET_COLORS[i % SUBNET_COLORS.length],
+        color: `var(--hud-series-${i % 6 + 1}, ${SUBNET_COLORS[i % SUBNET_COLORS.length]})`,
         inVpc: parsed && vpc ? isContainedIn(parsed, vpc) : false,
       };
     });
